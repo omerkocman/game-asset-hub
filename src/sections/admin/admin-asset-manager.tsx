@@ -1,3 +1,4 @@
+import type { UploadedAssetFile } from 'src/components/asset-file-uploader';
 import type { AssetItem, GameEngine, LicenseType, AssetCategory } from 'src/types';
 
 import { useState, useEffect } from 'react';
@@ -12,19 +13,26 @@ import Switch from '@mui/material/Switch';
 import Button from '@mui/material/Button';
 import Select from '@mui/material/Select';
 import Avatar from '@mui/material/Avatar';
+import Dialog from '@mui/material/Dialog';
 import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
 import InputLabel from '@mui/material/InputLabel';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
+import DialogTitle from '@mui/material/DialogTitle';
 import FormControl from '@mui/material/FormControl';
+import DialogActions from '@mui/material/DialogActions';
+import DialogContent from '@mui/material/DialogContent';
 import FormControlLabel from '@mui/material/FormControlLabel';
+
+import { toast } from 'src/utils/toast';
 
 import { assetService } from 'src/services';
 import { ASSET_CATEGORY_LABELS } from 'src/data';
 
 import { Label } from 'src/components/label';
 import { Iconify } from 'src/components/iconify';
+import { AssetFileUploader, computeAssetFileSummary } from 'src/components/asset-file-uploader';
 
 const ALL_ENGINES: GameEngine[] = ['Unity', 'Unreal Engine', 'Godot', 'Blender'];
 
@@ -42,20 +50,21 @@ function readFileAsDataUrl(file: File): Promise<string> {
 export function AdminAssetManager() {
   const [assets, setAssets] = useState<AssetItem[]>([]);
   const [title, setTitle] = useState('');
-  const [authorName, setAuthorName] = useState('ForgePixel Stüdyo');
+  const [authorName, setAuthorName] = useState('Ömer Koçman');
   const [category, setCategory] = useState<AssetCategory>('3d-models');
-  const [price, setPrice] = useState('299');
-  const [fileSizeMb, setFileSizeMb] = useState('250');
+  const [price, setPrice] = useState('0');
   const [licenseType, setLicenseType] = useState<LicenseType>('Ticari');
   const [engines, setEngines] = useState<GameEngine[]>(['Unity', 'Unreal Engine']);
-  const [fileFormatsText, setFileFormatsText] = useState('FBX, GLB, PNG');
+  const [uploadedFiles, setUploadedFiles] = useState<UploadedAssetFile[]>([]);
   const [shortDescription, setShortDescription] = useState('');
   const [description, setDescription] = useState('');
   const [featuresText, setFeaturesText] = useState('');
   const [thumbnailUrl, setThumbnailUrl] = useState(DEFAULT_THUMBNAIL);
   const [galleryUrls, setGalleryUrls] = useState<string[]>([]);
   const [featured, setFeatured] = useState(true);
+  const [spotlight, setSpotlight] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<AssetItem | null>(null);
 
   const loadAssets = async () => {
     const data = await assetService.getAll();
@@ -90,10 +99,7 @@ export function AdminAssetManager() {
     event.preventDefault();
     if (!title.trim() || !shortDescription.trim()) return;
 
-    const formats = fileFormatsText
-      .split(',')
-      .map((item) => item.trim().toUpperCase())
-      .filter(Boolean);
+    const { formats, totalSizeMb } = computeAssetFileSummary(uploadedFiles);
 
     const features = featuresText
       .split('\n')
@@ -105,28 +111,32 @@ export function AdminAssetManager() {
 
     await assetService.create({
       title: title.trim(),
-      authorName: authorName.trim() || 'ForgePixel',
+      authorName: authorName.trim() || 'Ömer Koçman',
       category,
       price: Number(price) || 0,
-      fileSizeMb: Number(fileSizeMb) || 100,
+      fileSizeMb: totalSizeMb || 1,
       licenseType,
       engineCompatibility: engines.length ? engines : ['Unity'],
-      fileFormats: formats.length ? formats : ['FBX'],
+      fileFormats: formats.length ? formats : ['.zip'],
       shortDescription: shortDescription.trim(),
       description: description.trim() || shortDescription.trim(),
       features: features.length ? features : ['Yüksek kaliteli dijital varlık paketi'],
       thumbnailUrl: finalThumbnail,
       galleryUrls: finalGallery,
       featured,
+      spotlight,
     });
 
     setTitle('');
+    setPrice('0');
+    setUploadedFiles([]);
     setShortDescription('');
     setDescription('');
     setFeaturesText('');
     setThumbnailUrl(DEFAULT_THUMBNAIL);
     setGalleryUrls([]);
-    setFeedback('Yeni dijital asset kaydedildi ve önyüzde yayınlandı.');
+    setFeedback('Yeni paket kaydedildi ve yayınlandı.');
+    toast.success('Yeni paket yayınlandı.');
     await loadAssets();
   };
 
@@ -135,9 +145,23 @@ export function AdminAssetManager() {
     await loadAssets();
   };
 
-  const handleDelete = async (id: string) => {
-    await assetService.remove(id);
+  const handleToggleSpotlight = async (id: string) => {
+    await assetService.toggleSpotlight(id);
     await loadAssets();
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    const deletedTitle = deleteTarget.title;
+    await assetService.remove(deleteTarget.id);
+    setDeleteTarget(null);
+    toast.success(`${deletedTitle} silindi.`);
+    await loadAssets();
+  };
+
+  const handleCancelDelete = () => {
+    setDeleteTarget(null);
+    toast.info('Silme işlemi iptal edildi.');
   };
 
   return (
@@ -195,7 +219,7 @@ export function AdminAssetManager() {
               </Grid>
 
               <Grid container spacing={2}>
-                <Grid size={{ xs: 12, sm: 4 }}>
+                <Grid size={{ xs: 12, sm: 6 }}>
                   <TextField
                     fullWidth
                     size="small"
@@ -205,17 +229,7 @@ export function AdminAssetManager() {
                     onChange={(event) => setPrice(event.target.value)}
                   />
                 </Grid>
-                <Grid size={{ xs: 12, sm: 4 }}>
-                  <TextField
-                    fullWidth
-                    size="small"
-                    type="number"
-                    label="Boyut (MB)"
-                    value={fileSizeMb}
-                    onChange={(event) => setFileSizeMb(event.target.value)}
-                  />
-                </Grid>
-                <Grid size={{ xs: 12, sm: 4 }}>
+                <Grid size={{ xs: 12, sm: 6 }}>
                   <TextField
                     fullWidth
                     size="small"
@@ -225,6 +239,8 @@ export function AdminAssetManager() {
                   />
                 </Grid>
               </Grid>
+
+              <AssetFileUploader compact files={uploadedFiles} onChange={setUploadedFiles} />
 
               <Box>
                 <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
@@ -244,14 +260,6 @@ export function AdminAssetManager() {
                   ))}
                 </Stack>
               </Box>
-
-              <TextField
-                fullWidth
-                size="small"
-                label="Dosya Formatları (virgülle ayırın)"
-                value={fileFormatsText}
-                onChange={(event) => setFileFormatsText(event.target.value)}
-              />
 
               <TextField
                 fullWidth
@@ -277,7 +285,8 @@ export function AdminAssetManager() {
                 size="small"
                 multiline
                 rows={3}
-                label="Özellikler (her satıra bir özellik)"
+                label="Özellikler"
+                placeholder="Her satıra bir özellik yazabilirsiniz"
                 value={featuresText}
                 onChange={(event) => setFeaturesText(event.target.value)}
               />
@@ -338,6 +347,16 @@ export function AdminAssetManager() {
                   />
                 }
                 label="Ana Sayfa Slider Alanında Öne Çıkar"
+              />
+
+              <FormControlLabel
+                control={
+                  <Switch
+                    checked={spotlight}
+                    onChange={(event) => setSpotlight(event.target.checked)}
+                  />
+                }
+                label="Vitrin Kartlarında Göster"
               />
 
               <Button type="submit" variant="contained">
@@ -408,11 +427,23 @@ export function AdminAssetManager() {
                     label={<Typography variant="caption">Slider</Typography>}
                   />
 
+                  <FormControlLabel
+                    control={
+                      <Switch
+                        size="small"
+                        color="secondary"
+                        checked={Boolean(asset.spotlight)}
+                        onChange={() => handleToggleSpotlight(asset.id)}
+                      />
+                    }
+                    label={<Typography variant="caption">Vitrin</Typography>}
+                  />
+
                   <IconButton
                     color="error"
                     size="small"
                     aria-label="Sil"
-                    onClick={() => handleDelete(asset.id)}
+                    onClick={() => setDeleteTarget(asset)}
                   >
                     <Iconify icon="solar:trash-bin-trash-bold" width={18} />
                   </IconButton>
@@ -422,6 +453,24 @@ export function AdminAssetManager() {
           </Stack>
         </Card>
       </Grid>
+
+      <Dialog open={Boolean(deleteTarget)} onClose={handleCancelDelete} maxWidth="xs" fullWidth>
+        <DialogTitle>Ürünü Silmeyi Onayla</DialogTitle>
+        <DialogContent dividers>
+          <Typography variant="body2" color="text.secondary">
+            <strong>{deleteTarget?.title}</strong> paketini silmek istediğinizi onaylıyor musunuz?
+            Bu işlem geri alınamaz.
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button color="inherit" onClick={handleCancelDelete}>
+            Vazgeç
+          </Button>
+          <Button variant="contained" color="error" onClick={handleConfirmDelete}>
+            Evet, Sil
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Grid>
   );
 }

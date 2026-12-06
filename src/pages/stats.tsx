@@ -5,7 +5,7 @@ import { StatsView } from 'src/sections/stats/view';
 export default function Page() {
   return (
     <>
-      <title>{`İstatistikler - ${CONFIG.appName}`}</title>
+      <title>{`Sayılarla ForgePixel - ${CONFIG.appName}`}</title>
       <StatsView />
     </>
   );

@@ -11,6 +11,8 @@ export interface ContactMessage {
   message: string;
   recipientEmail: string;
   status: ContactMessageStatus;
+  replyText?: string;
+  repliedAt?: string;
   createdAt: string;
 }
 

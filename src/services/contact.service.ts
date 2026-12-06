@@ -1,5 +1,7 @@
 import type { ContactMessage, ContactMessageStatus, CreateContactMessageInput } from 'src/types';
 
+import { notificationService } from './notification.service';
+
 const STORAGE_KEY = 'forgepixel_contact_messages_v2';
 export const SUPPORT_REPRESENTATIVE_EMAIL = 'destek@forgepixel.io';
 
@@ -61,11 +63,31 @@ export const contactService = {
       createdAt: new Date().toISOString(),
     };
     writeStorage([newItem, ...items]);
+    notificationService.push({
+      type: 'message',
+      title: `Yeni ${newItem.type}: ${newItem.subject}`,
+      description: `${newItem.senderName} yeni bir bildirim gönderdi.`,
+      href: '/admin',
+    });
     return newItem;
   },
 
   async updateStatus(id: string, status: ContactMessageStatus): Promise<void> {
     const items = readStorage().map((item) => (item.id === id ? { ...item, status } : item));
+    writeStorage(items);
+  },
+
+  async reply(id: string, replyText: string): Promise<void> {
+    const items = readStorage().map((item) =>
+      item.id === id
+        ? {
+            ...item,
+            status: 'Yanıtlandı' as ContactMessageStatus,
+            replyText: replyText.trim(),
+            repliedAt: new Date().toISOString(),
+          }
+        : item
+    );
     writeStorage(items);
   },
 

@@ -3,6 +3,7 @@ import type { IconButtonProps } from '@mui/material/IconButton';
 import { useState, useCallback } from 'react';
 
 import Box from '@mui/material/Box';
+import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
 import Avatar from '@mui/material/Avatar';
 import Popover from '@mui/material/Popover';
@@ -14,9 +15,9 @@ import MenuItem, { menuItemClasses } from '@mui/material/MenuItem';
 
 import { useRouter, usePathname } from 'src/routes/hooks';
 
-import { _myAccount } from 'src/_mock';
+import { useAuth } from 'src/contexts/auth-context';
 
-// ----------------------------------------------------------------------
+import { Label } from 'src/components/label';
 
 export type AccountPopoverProps = IconButtonProps & {
   data?: {
@@ -29,8 +30,8 @@ export type AccountPopoverProps = IconButtonProps & {
 
 export function AccountPopover({ data = [], sx, ...other }: AccountPopoverProps) {
   const router = useRouter();
-
   const pathname = usePathname();
+  const { user, isAdmin, logout } = useAuth();
 
   const [openPopover, setOpenPopover] = useState<HTMLButtonElement | null>(null);
 
@@ -50,6 +51,18 @@ export function AccountPopover({ data = [], sx, ...other }: AccountPopoverProps)
     [handleClosePopover, router]
   );
 
+  const handleLogout = useCallback(async () => {
+    handleClosePopover();
+    await logout();
+    router.push('/');
+  }, [handleClosePopover, logout, router]);
+
+  if (!user) {
+    return null;
+  }
+
+  const visibleItems = data.filter((item) => item.href !== '/admin' || isAdmin);
+
   return (
     <>
       <IconButton
@@ -64,8 +77,8 @@ export function AccountPopover({ data = [], sx, ...other }: AccountPopoverProps)
         }}
         {...other}
       >
-        <Avatar src={_myAccount.photoURL} alt={_myAccount.displayName} sx={{ width: 1, height: 1 }}>
-          {_myAccount.displayName.charAt(0).toUpperCase()}
+        <Avatar src={user.avatarUrl} alt={user.name} sx={{ width: 1, height: 1 }}>
+          {user.name.charAt(0).toUpperCase()}
         </Avatar>
       </IconButton>
 
@@ -77,17 +90,22 @@ export function AccountPopover({ data = [], sx, ...other }: AccountPopoverProps)
         transformOrigin={{ vertical: 'top', horizontal: 'right' }}
         slotProps={{
           paper: {
-            sx: { width: 200 },
+            sx: { width: 224 },
           },
         }}
       >
         <Box sx={{ p: 2, pb: 1.5 }}>
-          <Typography variant="subtitle2" noWrap>
-            {_myAccount?.displayName}
-          </Typography>
+          <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1}>
+            <Typography variant="subtitle2" noWrap>
+              {user.name}
+            </Typography>
+            <Label color={isAdmin ? 'primary' : 'info'} variant="soft">
+              {isAdmin ? 'Yönetici' : 'Geliştirici'}
+            </Label>
+          </Stack>
 
-          <Typography variant="body2" sx={{ color: 'text.secondary' }} noWrap>
-            {_myAccount?.email}
+          <Typography variant="body2" sx={{ color: 'text.secondary', mt: 0.25 }} noWrap>
+            {user.email}
           </Typography>
         </Box>
 
@@ -114,7 +132,7 @@ export function AccountPopover({ data = [], sx, ...other }: AccountPopoverProps)
             },
           }}
         >
-          {data.map((option) => (
+          {visibleItems.map((option) => (
             <MenuItem
               key={option.label}
               selected={option.href === pathname}
@@ -129,8 +147,14 @@ export function AccountPopover({ data = [], sx, ...other }: AccountPopoverProps)
         <Divider sx={{ borderStyle: 'dashed' }} />
 
         <Box sx={{ p: 1 }}>
-          <Button fullWidth color="error" size="medium" variant="text">
-            Logout
+          <Button
+            fullWidth
+            color="error"
+            size="medium"
+            variant="text"
+            onClick={handleLogout}
+          >
+            Çıkış Yap
           </Button>
         </Box>
       </Popover>

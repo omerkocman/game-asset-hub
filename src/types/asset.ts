@@ -11,6 +11,7 @@ export interface AssetItem {
   shortDescription: string;
   description: string;
   category: AssetCategory;
+  subCategory: string;
   price: number;
   currency: 'TRY' | 'USD';
   engineCompatibility: GameEngine[];
@@ -21,8 +22,11 @@ export interface AssetItem {
   thumbnailUrl: string;
   galleryUrls: string[];
   featured: boolean;
+  spotlight?: boolean;
   downloadCount: number;
   authorName: string;
+  authorSlug: string;
+  authorAvatarUrl?: string;
   createdAt: string;
 }
 
@@ -31,6 +35,7 @@ export interface CreateAssetInput {
   shortDescription: string;
   description: string;
   category: AssetCategory;
+  subCategory?: string;
   price: number;
   currency?: 'TRY' | 'USD';
   engineCompatibility: GameEngine[];
@@ -41,5 +46,8 @@ export interface CreateAssetInput {
   thumbnailUrl: string;
   galleryUrls?: string[];
   featured?: boolean;
+  spotlight?: boolean;
   authorName: string;
+  authorSlug?: string;
+  authorAvatarUrl?: string;
 }

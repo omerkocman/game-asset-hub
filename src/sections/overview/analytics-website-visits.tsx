@@ -12,6 +12,8 @@ import { Chart, useChart } from 'src/components/chart';
 type Props = CardProps & {
   title?: string;
   subheader?: string;
+  action?: React.ReactNode;
+  headerExtra?: React.ReactNode;
   chart: {
     colors?: string[];
     categories?: string[];
@@ -23,7 +25,15 @@ type Props = CardProps & {
   };
 };
 
-export function AnalyticsWebsiteVisits({ title, subheader, chart, sx, ...other }: Props) {
+export function AnalyticsWebsiteVisits({
+  title,
+  subheader,
+  action,
+  headerExtra,
+  chart,
+  sx,
+  ...other
+}: Props) {
   const theme = useTheme();
 
   const chartColors = chart.colors ?? [
@@ -36,13 +46,14 @@ export function AnalyticsWebsiteVisits({ title, subheader, chart, sx, ...other }
     stroke: { width: 2, colors: ['transparent'] },
     xaxis: { categories: chart.categories },
     legend: { show: true },
-    tooltip: { y: { formatter: (value: number) => `${value} visits` } },
+    tooltip: { y: { formatter: (value: number) => `${value.toLocaleString('tr-TR')} indirme` } },
     ...chart.options,
   });
 
   return (
     <Card sx={sx} {...other}>
-      <CardHeader title={title} subheader={subheader} />
+      <CardHeader title={title} subheader={subheader} action={action} />
+      {headerExtra}
 
       <Chart
         type="bar"

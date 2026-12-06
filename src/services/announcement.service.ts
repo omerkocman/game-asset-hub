@@ -2,6 +2,8 @@ import type { AnnouncementItem, CreateAnnouncementInput } from 'src/types';
 
 import { INITIAL_ANNOUNCEMENTS } from 'src/data';
 
+import { notificationService } from './notification.service';
+
 const STORAGE_KEY = 'forgepixel_announcements_v2';
 
 function readStorage(): AnnouncementItem[] {
@@ -55,6 +57,12 @@ export const announcementService = {
       })),
     };
     writeStorage([newItem, ...items]);
+    notificationService.push({
+      type: 'announcement',
+      title: `Yeni ${newItem.category}: ${newItem.title}`,
+      description: newItem.summary,
+      href: `/announcements?id=${newItem.id}`,
+    });
     return newItem;
   },
 

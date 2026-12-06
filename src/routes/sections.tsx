@@ -9,10 +9,12 @@ import LinearProgress, { linearProgressClasses } from '@mui/material/LinearProgr
 
 import { AuthLayout } from 'src/layouts/auth';
 import { DashboardLayout } from 'src/layouts/dashboard';
+import { StorefrontLayout } from 'src/layouts/storefront';
 
 export const HomePage = lazy(() => import('src/pages/home'));
 export const AssetsPage = lazy(() => import('src/pages/assets'));
 export const AssetDetailPage = lazy(() => import('src/pages/asset-detail'));
+export const CreatorPage = lazy(() => import('src/pages/creator'));
 export const AnnouncementsPage = lazy(() => import('src/pages/announcements'));
 export const UnitsPage = lazy(() => import('src/pages/units'));
 export const AboutPage = lazy(() => import('src/pages/about'));
@@ -20,6 +22,12 @@ export const MissionVisionPage = lazy(() => import('src/pages/mission-vision'));
 export const ContactPage = lazy(() => import('src/pages/contact'));
 export const StatsPage = lazy(() => import('src/pages/stats'));
 export const AdminPage = lazy(() => import('src/pages/admin'));
+export const ProfilePage = lazy(() => import('src/pages/profile'));
+export const SettingsPage = lazy(() => import('src/pages/settings'));
+export const MyProductsPage = lazy(() => import('src/pages/my-products'));
+export const MyAssetsPage = lazy(() => import('src/pages/my-assets'));
+export const SavedAssetsPage = lazy(() => import('src/pages/saved-assets'));
+export const ProjectTestPage = lazy(() => import('src/pages/project-test'));
 export const SignInPage = lazy(() => import('src/pages/sign-in'));
 export const Page404 = lazy(() => import('src/pages/page-not-found'));
 
@@ -46,17 +54,18 @@ const renderFallback = () => (
 export const routesSection: RouteObject[] = [
   {
     element: (
-      <DashboardLayout>
+      <StorefrontLayout>
         <Suspense fallback={renderFallback()}>
           <Outlet />
         </Suspense>
-      </DashboardLayout>
+      </StorefrontLayout>
     ),
     children: [
       { index: true, element: <HomePage /> },
       { path: 'assets', element: <AssetsPage /> },
       { path: 'assets/detail/:slug', element: <AssetDetailPage /> },
       { path: 'assets/:category', element: <AssetsPage /> },
+      { path: 'creators/:slug', element: <CreatorPage /> },
       { path: 'announcements', element: <AnnouncementsPage /> },
       { path: 'units', element: <UnitsPage /> },
       { path: 'units/:slug', element: <UnitsPage /> },
@@ -64,8 +73,23 @@ export const routesSection: RouteObject[] = [
       { path: 'mission-vision', element: <MissionVisionPage /> },
       { path: 'contact', element: <ContactPage /> },
       { path: 'stats', element: <StatsPage /> },
-      { path: 'admin', element: <AdminPage /> },
+      { path: 'profile', element: <ProfilePage /> },
+      { path: 'my-products', element: <MyProductsPage /> },
+      { path: 'settings', element: <SettingsPage /> },
+      { path: 'my-assets', element: <MyAssetsPage /> },
+      { path: 'saved-assets', element: <SavedAssetsPage /> },
+      { path: 'proje-testi', element: <ProjectTestPage /> },
     ],
+  },
+  {
+    path: 'admin',
+    element: (
+      <DashboardLayout>
+        <Suspense fallback={renderFallback()}>
+          <AdminPage />
+        </Suspense>
+      </DashboardLayout>
+    ),
   },
   {
     path: 'sign-in',

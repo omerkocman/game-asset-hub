@@ -14,6 +14,8 @@ import { Chart, useChart } from 'src/components/chart';
 type Props = CardProps & {
   title?: string;
   subheader?: string;
+  action?: React.ReactNode;
+  headerExtra?: React.ReactNode;
   chart: {
     colors?: string[];
     categories?: string[];
@@ -25,7 +27,15 @@ type Props = CardProps & {
   };
 };
 
-export function AnalyticsConversionRates({ title, subheader, chart, sx, ...other }: Props) {
+export function AnalyticsConversionRates({
+  title,
+  subheader,
+  action,
+  headerExtra,
+  chart,
+  sx,
+  ...other
+}: Props) {
   const theme = useTheme();
 
   const chartColors = chart.colors ?? [
@@ -47,14 +57,16 @@ export function AnalyticsConversionRates({ title, subheader, chart, sx, ...other
     xaxis: { categories: chart.categories },
     dataLabels: {
       enabled: true,
-      offsetX: -6,
-      style: { fontSize: '10px', colors: ['#FFFFFF', theme.palette.text.primary] },
+      textAnchor: 'end',
+      offsetX: -10,
+      formatter: (value: number) => fNumber(value),
+      style: { fontSize: '12px', fontWeight: 600, colors: ['#FFFFFF'] },
     },
     plotOptions: {
       bar: {
         horizontal: true,
-        borderRadius: 2,
-        barHeight: '48%',
+        borderRadius: 4,
+        barHeight: '52%',
         dataLabels: { position: 'top' },
       },
     },
@@ -63,7 +75,8 @@ export function AnalyticsConversionRates({ title, subheader, chart, sx, ...other
 
   return (
     <Card sx={sx} {...other}>
-      <CardHeader title={title} subheader={subheader} />
+      <CardHeader title={title} subheader={subheader} action={action} />
+      {headerExtra}
 
       <Chart
         type="bar"

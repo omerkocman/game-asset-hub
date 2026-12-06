@@ -1,6 +1,9 @@
+import type { IconifyName } from 'src/components/iconify';
 import type { IconButtonProps } from '@mui/material/IconButton';
+import type { AppNotification, AppNotificationType } from 'src/services';
 
-import { useState, useCallback } from 'react';
+import dayjs from 'dayjs';
+import { useState, useEffect, useCallback } from 'react';
 
 import Box from '@mui/material/Box';
 import List from '@mui/material/List';
@@ -17,33 +20,59 @@ import ListSubheader from '@mui/material/ListSubheader';
 import ListItemAvatar from '@mui/material/ListItemAvatar';
 import ListItemButton from '@mui/material/ListItemButton';
 
-import { fToNow } from 'src/utils/format-time';
+import { useRouter } from 'src/routes/hooks';
+
+import { notificationService, NOTIFICATIONS_UPDATED_EVENT } from 'src/services';
 
 import { Iconify } from 'src/components/iconify';
 import { Scrollbar } from 'src/components/scrollbar';
 
-// ----------------------------------------------------------------------
-
-type NotificationItemProps = {
-  id: string;
-  type: string;
-  title: string;
-  isUnRead: boolean;
-  description: string;
-  avatarUrl: string | null;
-  postedAt: string | number | null;
-};
-
 export type NotificationsPopoverProps = IconButtonProps & {
-  data?: NotificationItemProps[];
+  data?: unknown[];
 };
 
-export function NotificationsPopover({ data = [], sx, ...other }: NotificationsPopoverProps) {
-  const [notifications, setNotifications] = useState(data);
+const TYPE_META: Record<
+  AppNotificationType,
+  { icon: IconifyName; color: string; bgcolor: string }
+> = {
+  asset: { icon: 'solar:box-bold-duotone', color: '#1877F2', bgcolor: 'rgba(24, 119, 242, 0.12)' },
+  announcement: {
+    icon: 'solar:megaphone-bold',
+    color: '#FFAB00',
+    bgcolor: 'rgba(255, 171, 0, 0.14)',
+  },
+  message: {
+    icon: 'solar:letter-bold-duotone',
+    color: '#8E33FF',
+    bgcolor: 'rgba(142, 51, 255, 0.12)',
+  },
+  purchase: {
+    icon: 'solar:check-circle-bold',
+    color: '#22C55E',
+    bgcolor: 'rgba(34, 197, 94, 0.14)',
+  },
+};
 
-  const totalUnRead = notifications.filter((item) => item.isUnRead === true).length;
-
+export function NotificationsPopover({ sx, ...other }: NotificationsPopoverProps) {
+  const router = useRouter();
+  const [notifications, setNotifications] = useState<AppNotification[]>(() =>
+    notificationService.getAll()
+  );
   const [openPopover, setOpenPopover] = useState<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    const sync = () => setNotifications(notificationService.getAll());
+    window.addEventListener(NOTIFICATIONS_UPDATED_EVENT, sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener(NOTIFICATIONS_UPDATED_EVENT, sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, []);
+
+  const totalUnRead = notifications.filter((item) => item.isUnRead).length;
+  const unreadList = notifications.filter((item) => item.isUnRead);
+  const readList = notifications.filter((item) => !item.isUnRead);
 
   const handleOpenPopover = useCallback((event: React.MouseEvent<HTMLButtonElement>) => {
     setOpenPopover(event.currentTarget);
@@ -54,19 +83,28 @@ export function NotificationsPopover({ data = [], sx, ...other }: NotificationsP
   }, []);
 
   const handleMarkAllAsRead = useCallback(() => {
-    const updatedNotifications = notifications.map((notification) => ({
-      ...notification,
-      isUnRead: false,
-    }));
+    notificationService.markAllAsRead();
+  }, []);
 
-    setNotifications(updatedNotifications);
-  }, [notifications]);
+  const handleClearAll = useCallback(() => {
+    notificationService.clearAll();
+  }, []);
+
+  const handleClickItem = useCallback(
+    (item: AppNotification) => {
+      notificationService.markAsRead(item.id);
+      handleClosePopover();
+      router.push(item.href);
+    },
+    [handleClosePopover, router]
+  );
 
   return (
     <>
       <IconButton
         color={openPopover ? 'primary' : 'default'}
         onClick={handleOpenPopover}
+        aria-label="Bildirimler"
         sx={sx}
         {...other}
       >
@@ -84,7 +122,7 @@ export function NotificationsPopover({ data = [], sx, ...other }: NotificationsP
         slotProps={{
           paper: {
             sx: {
-              width: 360,
+              width: 370,
               overflow: 'hidden',
               display: 'flex',
               flexDirection: 'column',
@@ -102,14 +140,16 @@ export function NotificationsPopover({ data = [], sx, ...other }: NotificationsP
           }}
         >
           <Box sx={{ flexGrow: 1 }}>
-            <Typography variant="subtitle1">Notifications</Typography>
+            <Typography variant="subtitle1">Bildirimler</Typography>
             <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-              You have {totalUnRead} unread messages
+              {totalUnRead > 0
+                ? `${totalUnRead} okunmamış bildiriminiz var`
+                : 'Tüm bildirimler okundu'}
             </Typography>
           </Box>
 
           {totalUnRead > 0 && (
-            <Tooltip title=" Mark all as read">
+            <Tooltip title="Tümünü okundu işaretle">
               <IconButton color="primary" onClick={handleMarkAllAsRead}>
                 <Iconify icon="eva:done-all-fill" />
               </IconButton>
@@ -119,53 +159,93 @@ export function NotificationsPopover({ data = [], sx, ...other }: NotificationsP
 
         <Divider sx={{ borderStyle: 'dashed' }} />
 
-        <Scrollbar fillContent sx={{ minHeight: 240, maxHeight: { xs: 360, sm: 'none' } }}>
-          <List
-            disablePadding
-            subheader={
-              <ListSubheader disableSticky sx={{ py: 1, px: 2.5, typography: 'overline' }}>
-                New
-              </ListSubheader>
-            }
-          >
-            {notifications.slice(0, 2).map((notification) => (
-              <NotificationItem key={notification.id} notification={notification} />
-            ))}
-          </List>
+        <Scrollbar fillContent sx={{ minHeight: 200, maxHeight: 380 }}>
+          {notifications.length === 0 ? (
+            <Box sx={{ p: 4, textAlign: 'center' }}>
+              <Typography variant="body2" color="text.secondary">
+                Henüz bir bildirim bulunmuyor.
+              </Typography>
+            </Box>
+          ) : (
+            <>
+              {unreadList.length > 0 && (
+                <List
+                  disablePadding
+                  subheader={
+                    <ListSubheader disableSticky sx={{ py: 1, px: 2.5, typography: 'overline' }}>
+                      Yeni
+                    </ListSubheader>
+                  }
+                >
+                  {unreadList.map((notification) => (
+                    <NotificationRow
+                      key={notification.id}
+                      notification={notification}
+                      onClick={() => handleClickItem(notification)}
+                    />
+                  ))}
+                </List>
+              )}
 
-          <List
-            disablePadding
-            subheader={
-              <ListSubheader disableSticky sx={{ py: 1, px: 2.5, typography: 'overline' }}>
-                Before that
-              </ListSubheader>
-            }
-          >
-            {notifications.slice(2, 5).map((notification) => (
-              <NotificationItem key={notification.id} notification={notification} />
-            ))}
-          </List>
+              {readList.length > 0 && (
+                <List
+                  disablePadding
+                  subheader={
+                    <ListSubheader disableSticky sx={{ py: 1, px: 2.5, typography: 'overline' }}>
+                      Daha Önce
+                    </ListSubheader>
+                  }
+                >
+                  {readList.map((notification) => (
+                    <NotificationRow
+                      key={notification.id}
+                      notification={notification}
+                      onClick={() => handleClickItem(notification)}
+                    />
+                  ))}
+                </List>
+              )}
+            </>
+          )}
         </Scrollbar>
 
         <Divider sx={{ borderStyle: 'dashed' }} />
 
-        <Box sx={{ p: 1 }}>
-          <Button fullWidth disableRipple color="inherit">
-            View all
+        <Box sx={{ p: 1, display: 'flex', gap: 1 }}>
+          <Button
+            fullWidth
+            size="small"
+            color="inherit"
+            onClick={() => {
+              handleClosePopover();
+              router.push('/announcements');
+            }}
+          >
+            Tüm Duyurular
           </Button>
+          {notifications.length > 0 && (
+            <Button size="small" color="error" onClick={handleClearAll}>
+              Temizle
+            </Button>
+          )}
         </Box>
       </Popover>
     </>
   );
 }
 
-// ----------------------------------------------------------------------
-
-function NotificationItem({ notification }: { notification: NotificationItemProps }) {
-  const { avatarUrl, title } = renderContent(notification);
+function NotificationRow({
+  notification,
+  onClick,
+}: {
+  notification: AppNotification;
+  onClick: () => void;
+}) {
+  const meta = TYPE_META[notification.type];
 
   return (
     <ListItemButton
+      onClick={onClick}
       sx={{
         py: 1.5,
         px: 2.5,
@@ -176,84 +256,42 @@ function NotificationItem({ notification }: { notification: NotificationItemProp
       }}
     >
       <ListItemAvatar>
-        <Avatar sx={{ bgcolor: 'background.neutral' }}>{avatarUrl}</Avatar>
+        <Avatar sx={{ bgcolor: meta.bgcolor, color: meta.color }}>
+          <Iconify icon={meta.icon} width={22} />
+        </Avatar>
       </ListItemAvatar>
       <ListItemText
-        primary={title}
-        secondary={
-          <Typography
-            variant="caption"
-            sx={{
-              mt: 0.5,
-              gap: 0.5,
-              display: 'flex',
-              alignItems: 'center',
-              color: 'text.disabled',
-            }}
-          >
-            <Iconify width={14} icon="solar:clock-circle-outline" />
-            {fToNow(notification.postedAt)}
+        primary={
+          <Typography variant="subtitle2" sx={{ lineHeight: 1.35 }}>
+            {notification.title}
           </Typography>
+        }
+        secondary={
+          <Box component="span" sx={{ display: 'block', mt: 0.25 }}>
+            <Typography
+              component="span"
+              variant="caption"
+              color="text.secondary"
+              sx={{ display: 'block', mb: 0.5 }}
+            >
+              {notification.description}
+            </Typography>
+            <Typography
+              component="span"
+              variant="caption"
+              sx={{
+                gap: 0.5,
+                display: 'inline-flex',
+                alignItems: 'center',
+                color: 'text.disabled',
+              }}
+            >
+              <Iconify width={13} icon="solar:clock-circle-outline" />
+              {dayjs(notification.createdAt).format('DD.MM.YYYY HH:mm')}
+            </Typography>
+          </Box>
         }
       />
     </ListItemButton>
   );
-}
-
-// ----------------------------------------------------------------------
-
-function renderContent(notification: NotificationItemProps) {
-  const title = (
-    <Typography variant="subtitle2">
-      {notification.title}
-      <Typography component="span" variant="body2" sx={{ color: 'text.secondary' }}>
-        &nbsp; {notification.description}
-      </Typography>
-    </Typography>
-  );
-
-  if (notification.type === 'order-placed') {
-    return {
-      avatarUrl: (
-        <img
-          alt={notification.title}
-          src="/assets/icons/notification/ic-notification-package.svg"
-        />
-      ),
-      title,
-    };
-  }
-  if (notification.type === 'order-shipped') {
-    return {
-      avatarUrl: (
-        <img
-          alt={notification.title}
-          src="/assets/icons/notification/ic-notification-shipping.svg"
-        />
-      ),
-      title,
-    };
-  }
-  if (notification.type === 'mail') {
-    return {
-      avatarUrl: (
-        <img alt={notification.title} src="/assets/icons/notification/ic-notification-mail.svg" />
-      ),
-      title,
-    };
-  }
-  if (notification.type === 'chat-message') {
-    return {
-      avatarUrl: (
-        <img alt={notification.title} src="/assets/icons/notification/ic-notification-chat.svg" />
-      ),
-      title,
-    };
-  }
-  return {
-    avatarUrl: notification.avatarUrl ? (
-      <img alt={notification.title} src={notification.avatarUrl} />
-    ) : null,
-    title,
-  };
 }

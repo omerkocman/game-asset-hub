@@ -152,10 +152,10 @@ export function UnitsView() {
   return (
     <DashboardContent maxWidth="xl">
       <Stack spacing={1} sx={{ mb: 4 }}>
-        <Typography variant="h4">Üretim Birimleri</Typography>
+        <Typography variant="h4">Birimlerimiz</Typography>
         <Typography variant="body2" color="text.secondary">
-          Platformumuzdaki dijital varlıkların üretimi, optimizasyonu ve denetiminden sorumlu uzman
-          ekipler.
+          ForgePixel bünyesinde dijital varlıkların teknik uyumluluk, kalite kontrolü ve lisans
+          denetimini yürüten uzman birimlerimiz.
         </Typography>
       </Stack>
 

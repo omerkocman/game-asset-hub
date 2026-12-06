@@ -1,11 +1,63 @@
-import type { AssetItem } from 'src/types';
+import type { AssetItem, AssetCategory } from 'src/types';
 
-export const ASSET_CATEGORY_LABELS: Record<AssetItem['category'], string> = {
-  '3d-models': '3D Modeller',
-  '2d-ui': '2D & UI Kitleri',
-  audio: 'Ses & Müzik',
-  'vfx-shaders': 'VFX & Shader',
+export const ASSET_CATEGORY_LABELS: Record<AssetCategory, string> = {
+  '3d-models': '3D',
+  '2d-ui': '2D',
+  audio: 'Sounds',
+  'vfx-shaders': 'VFX',
 };
+
+export type CategoryTreeNode = {
+  key: AssetCategory;
+  label: string;
+  subCategories: { key: string; label: string }[];
+};
+
+export const ASSET_CATEGORY_TREE: CategoryTreeNode[] = [
+  {
+    key: '3d-models',
+    label: '3D',
+    subCategories: [
+      { key: 'environments', label: 'Çevre & Sahneler' },
+      { key: 'characters', label: 'Karakterler & Animasyon' },
+      { key: 'props', label: 'Objeler & Props' },
+      { key: 'architecture', label: 'Mimari & Şehir' },
+    ],
+  },
+  {
+    key: '2d-ui',
+    label: '2D',
+    subCategories: [
+      { key: 'gui-hud', label: 'GUI & HUD Arayüz' },
+      { key: 'sprites', label: 'Karakter & Spritelar' },
+      { key: 'tilesets', label: 'Tileset & Zindanlar' },
+      { key: 'icons', label: 'İkon & Vektörler' },
+    ],
+  },
+  {
+    key: 'audio',
+    label: 'Sounds',
+    subCategories: [
+      { key: 'soundtrack', label: 'Müzik & Soundtrack' },
+      { key: 'sfx', label: 'Ses Efektleri (SFX)' },
+      { key: 'ambient', label: 'Atmosfer & Ortam' },
+    ],
+  },
+  {
+    key: 'vfx-shaders',
+    label: 'VFX',
+    subCategories: [
+      { key: 'particles', label: 'Parçacık Efektleri' },
+      { key: 'shaders', label: 'Shader Graph' },
+      { key: 'magic', label: 'Büyü & Aksiyon' },
+    ],
+  },
+];
+
+export function getSubCategoryLabel(category: AssetCategory, subKey: string): string {
+  const node = ASSET_CATEGORY_TREE.find((item) => item.key === category);
+  return node?.subCategories.find((sub) => sub.key === subKey)?.label ?? subKey;
+}
 
 export const INITIAL_ASSETS: AssetItem[] = [
   {
@@ -17,10 +69,11 @@ export const INITIAL_ASSETS: AssetItem[] = [
     description:
       'Unity, Unreal Engine ve Godot için optimize edilmiş, tek renk paleti dokusu kullanan yüksek performanslı low-poly çevre ve yapı seti. Mobil ve masaüstü projelerde düşük draw-call ile akıcı kare hızı sunar.',
     category: '3d-models',
+    subCategory: 'environments',
     price: 649,
     currency: 'TRY',
     engineCompatibility: ['Unity', 'Unreal Engine', 'Godot', 'Blender'],
-    fileFormats: ['FBX', 'GLB', 'BLEND', 'PNG'],
+    fileFormats: ['.fbx', '.glb', '.blend', '.png'],
     fileSizeMb: 420,
     licenseType: 'Ticari',
     features: [
@@ -37,7 +90,9 @@ export const INITIAL_ASSETS: AssetItem[] = [
     ],
     featured: true,
     downloadCount: 1480,
-    authorName: 'Kuzey 3D Stüdyo',
+    authorName: 'Ömer Koçman',
+    authorSlug: 'omer-kocman',
+    authorAvatarUrl: '/assets/images/avatar/avatar-25.webp',
     createdAt: '2026-11-28T10:00:00Z',
   },
   {
@@ -49,10 +104,11 @@ export const INITIAL_ASSETS: AssetItem[] = [
     description:
       '4K çözünürlükte katmanlı PSD, SVG ve hazır prefab dosyaları içeren kapsamlı bilim kurgu oyun arayüz paketi. Envanter, görev günlüğü, yetenek ağacı ve ayar ekranları dahildir.',
     category: '2d-ui',
+    subCategory: 'gui-hud',
     price: 390,
     currency: 'TRY',
     engineCompatibility: ['Unity', 'Unreal Engine', 'Godot'],
-    fileFormats: ['PNG', 'SVG', 'PSD', 'UNITYPACKAGE'],
+    fileFormats: ['.png', '.svg', '.psd', '.unitypackage'],
     fileSizeMb: 185,
     licenseType: 'Ticari',
     features: [
@@ -68,7 +124,9 @@ export const INITIAL_ASSETS: AssetItem[] = [
     ],
     featured: true,
     downloadCount: 2140,
-    authorName: 'ForgePixel UI',
+    authorName: 'Ömer Koçman',
+    authorSlug: 'omer-kocman',
+    authorAvatarUrl: '/assets/images/avatar/avatar-25.webp',
     createdAt: '2026-11-22T14:30:00Z',
   },
   {
@@ -80,10 +138,11 @@ export const INITIAL_ASSETS: AssetItem[] = [
     description:
       'Fantezi ve aksiyon RPG oyunları için kaydedilmiş, kesintisiz loop özellikli yüksek kaliteli WAV parçaları. Boss savaşları, kasaba atmosferi ve menüler için katmanlı stem dosyaları içerir.',
     category: 'audio',
+    subCategory: 'soundtrack',
     price: 499,
     currency: 'TRY',
     engineCompatibility: ['Unity', 'Unreal Engine', 'Godot'],
-    fileFormats: ['WAV', 'OGG', 'MP3'],
+    fileFormats: ['.wav', '.ogg', '.mp3'],
     fileSizeMb: 960,
     licenseType: 'Ticari',
     features: [
@@ -99,7 +158,9 @@ export const INITIAL_ASSETS: AssetItem[] = [
     ],
     featured: true,
     downloadCount: 985,
-    authorName: 'Vortex Audio Lab',
+    authorName: 'Mert Demir',
+    authorSlug: 'mert-demir',
+    authorAvatarUrl: '/assets/images/avatar/avatar-9.webp',
     createdAt: '2026-11-18T09:15:00Z',
   },
   {
@@ -111,10 +172,11 @@ export const INITIAL_ASSETS: AssetItem[] = [
     description:
       'Shader Graph ve Niagara ile üretilmiş, renk ve yoğunluk parametreleri tek tıkla özelleştirilebilen stilize görsel efekt koleksiyonu.',
     category: 'vfx-shaders',
+    subCategory: 'magic',
     price: 540,
     currency: 'TRY',
     engineCompatibility: ['Unity', 'Unreal Engine'],
-    fileFormats: ['UNITYPACKAGE', 'UASSET', 'PNG'],
+    fileFormats: ['.unitypackage', '.uasset', '.png'],
     fileSizeMb: 310,
     licenseType: 'Standart',
     features: [
@@ -130,7 +192,9 @@ export const INITIAL_ASSETS: AssetItem[] = [
     ],
     featured: true,
     downloadCount: 1260,
-    authorName: 'Nova Shader Works',
+    authorName: 'Selin Yılmaz',
+    authorSlug: 'selin-yilmaz',
+    authorAvatarUrl: '/assets/images/avatar/avatar-2.webp',
     createdAt: '2026-11-12T16:45:00Z',
   },
   {
@@ -142,10 +206,11 @@ export const INITIAL_ASSETS: AssetItem[] = [
     description:
       'Gerçekçi ışık yansımaları ve 4K PBR dokularla hazırlanmış modüler şehir ortamı. Birinci ve üçüncü şahıs aksiyon oyunları için hazır çarpışma (collider) yapılarıyla gelir.',
     category: '3d-models',
+    subCategory: 'architecture',
     price: 790,
     currency: 'TRY',
     engineCompatibility: ['Unreal Engine', 'Unity', 'Blender'],
-    fileFormats: ['FBX', 'UASSET', 'BLEND'],
+    fileFormats: ['.fbx', '.uasset', '.blend'],
     fileSizeMb: 1240,
     licenseType: 'Ticari',
     features: [
@@ -159,8 +224,11 @@ export const INITIAL_ASSETS: AssetItem[] = [
       '/assets/images/game-assets/scifi-hud-ui.svg',
     ],
     featured: false,
+    spotlight: true,
     downloadCount: 830,
-    authorName: 'Kuzey 3D Stüdyo',
+    authorName: 'Kerem Aydın',
+    authorSlug: 'kerem-aydin',
+    authorAvatarUrl: '/assets/images/avatar/avatar-4.webp',
     createdAt: '2026-11-05T11:20:00Z',
   },
   {
@@ -172,10 +240,11 @@ export const INITIAL_ASSETS: AssetItem[] = [
     description:
       '16x16 ve 32x32 ölçeğinde el çizimi zindan karoları, 8 farklı düşman sınıfı, tuzaklar, sandıklar ve saldırı animasyonları içeren eksiksiz 2D sprite paketi.',
     category: '2d-ui',
+    subCategory: 'tilesets',
     price: 0,
     currency: 'TRY',
     engineCompatibility: ['Godot', 'Unity'],
-    fileFormats: ['PNG', 'ASEPRITE', 'JSON'],
+    fileFormats: ['.png', '.aseprite', '.json'],
     fileSizeMb: 48,
     licenseType: 'Açık Kaynak',
     features: [
@@ -189,8 +258,71 @@ export const INITIAL_ASSETS: AssetItem[] = [
       '/assets/images/game-assets/magic-vfx-shaders.svg',
     ],
     featured: false,
+    spotlight: true,
     downloadCount: 3420,
-    authorName: 'RetroBit Collective',
+    authorName: 'Zeynep Kaya',
+    authorSlug: 'zeynep-kaya',
+    authorAvatarUrl: '/assets/images/avatar/avatar-7.webp',
     createdAt: '2026-10-29T08:00:00Z',
+  },
+  {
+    id: 'asset-7',
+    slug: 'sci-fi-ui-sfx-collection',
+    title: 'Fütüristik Arayüz ve Mekanik SFX Paketi',
+    shortDescription:
+      'Menü tıklamaları, hologram açılışları, lazer ve uzay gemisi kokpit ses efektleri.',
+    description:
+      'Bilim kurgu arayüzleri ve aksiyon oyunları için tasarlanmış 220+ yüksek netlikte kısa ses efekti. Unity Audio Mixer ve FMOD için klasörlenmiş teslimat.',
+    category: 'audio',
+    subCategory: 'sfx',
+    price: 0,
+    currency: 'TRY',
+    engineCompatibility: ['Unity', 'Unreal Engine', 'Godot'],
+    fileFormats: ['.wav', '.ogg'],
+    fileSizeMb: 290,
+    licenseType: 'Açık Kaynak',
+    features: [
+      '220+ arayüz, bildirim ve mekanik kapı ses efekti',
+      'Temiz 48 kHz mono ve stereo WAV çıktıları',
+      'Sıfır gürültülü stüdyo kaydı',
+    ],
+    thumbnailUrl: '/assets/images/game-assets/scifi-hud-ui.svg',
+    galleryUrls: ['/assets/images/game-assets/scifi-hud-ui.svg'],
+    featured: false,
+    downloadCount: 1120,
+    authorName: 'Mert Demir',
+    authorSlug: 'mert-demir',
+    authorAvatarUrl: '/assets/images/avatar/avatar-9.webp',
+    createdAt: '2026-10-21T13:10:00Z',
+  },
+  {
+    id: 'asset-8',
+    slug: 'stylized-water-foliage-shaders',
+    title: 'Stilize Su, Rüzgar ve Yaprak Shader Seti',
+    shortDescription:
+      'URP ve Godot için köpüklü su, dinamik çim salınımı ve atmosferik sis shaderları.',
+    description:
+      'Açık dünya ve keşif oyunları için hafif GPU tüketimli stilize çevre shader koleksiyonu. Renk gradyanı, dalga yüksekliği ve rüzgar yönü materyal panelinden ayarlanabilir.',
+    category: 'vfx-shaders',
+    subCategory: 'shaders',
+    price: 0,
+    currency: 'TRY',
+    engineCompatibility: ['Unity', 'Godot'],
+    fileFormats: ['.unitypackage', '.png'],
+    fileSizeMb: 140,
+    licenseType: 'Ticari',
+    features: [
+      'Derinlik ve kıyı köpüğü destekli stilize su shaderı',
+      'Vertex tabanlı rüzgarlı çim ve ağaç salınımı',
+      'Hazır URP demo sahnesi',
+    ],
+    thumbnailUrl: '/assets/images/game-assets/fantasy-kingdom-3d.jpg',
+    galleryUrls: ['/assets/images/game-assets/fantasy-kingdom-3d.jpg'],
+    featured: false,
+    downloadCount: 1640,
+    authorName: 'Selin Yılmaz',
+    authorSlug: 'selin-yilmaz',
+    authorAvatarUrl: '/assets/images/avatar/avatar-2.webp',
+    createdAt: '2026-10-14T10:00:00Z',
   },
 ];

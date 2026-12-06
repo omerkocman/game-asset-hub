@@ -1,6 +1,7 @@
 import type { Theme, SxProps, Breakpoint } from '@mui/material/styles';
 
 import { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { varAlpha } from 'minimal-shared/utils';
 
 import Box from '@mui/material/Box';
@@ -15,8 +16,6 @@ import { RouterLink } from 'src/routes/components';
 
 import { Logo } from 'src/components/logo';
 import { Iconify } from 'src/components/iconify';
-
-import { WorkspacesPopover } from '../components/workspaces-popover';
 
 import type { NavItem } from '../nav-config-dashboard';
 import type { WorkspacesPopoverProps } from '../components/workspaces-popover';
@@ -105,8 +104,10 @@ export function NavMobile({
   );
 }
 
-export function NavContent({ data, slots, workspaces, sx }: NavContentProps) {
+export function NavContent({ data, slots, sx }: NavContentProps) {
   const pathname = usePathname();
+  const { search } = useLocation();
+  const currentUrl = `${pathname}${search}`;
 
   const [openMenus, setOpenMenus] = useState<Record<string, boolean>>(() => {
     const initial: Record<string, boolean> = {};
@@ -124,10 +125,9 @@ export function NavContent({ data, slots, workspaces, sx }: NavContentProps) {
 
   return (
     <>
-      <Box sx={{ flexShrink: 0 }}>
+      <Box sx={{ flexShrink: 0, mb: 2.5 }}>
         <Logo />
         {slots?.topArea}
-        <WorkspacesPopover data={workspaces} sx={{ my: 2 }} />
       </Box>
 
       <Box
@@ -162,7 +162,9 @@ export function NavContent({ data, slots, workspaces, sx }: NavContentProps) {
             const hasChildren = Boolean(item.children?.length);
             const isParentActive = hasChildren
               ? pathname === item.path || pathname.startsWith(`${item.path}/`)
-              : item.path === pathname;
+              : item.path.includes('?')
+                ? currentUrl === item.path
+                : item.path === pathname && !search;
             const isOpen = Boolean(openMenus[item.title]);
 
             if (hasChildren) {

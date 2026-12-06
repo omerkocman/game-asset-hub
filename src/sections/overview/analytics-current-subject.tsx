@@ -13,6 +13,8 @@ import { Chart, useChart, ChartLegends } from 'src/components/chart';
 type Props = CardProps & {
   title?: string;
   subheader?: string;
+  action?: React.ReactNode;
+  headerExtra?: React.ReactNode;
   chart: {
     colors?: string[];
     categories: string[];
@@ -24,7 +26,15 @@ type Props = CardProps & {
   };
 };
 
-export function AnalyticsCurrentSubject({ title, subheader, chart, sx, ...other }: Props) {
+export function AnalyticsCurrentSubject({
+  title,
+  subheader,
+  action,
+  headerExtra,
+  chart,
+  sx,
+  ...other
+}: Props) {
   const theme = useTheme();
 
   const chartColors = chart.colors ?? [
@@ -46,7 +56,8 @@ export function AnalyticsCurrentSubject({ title, subheader, chart, sx, ...other 
 
   return (
     <Card sx={sx} {...other}>
-      <CardHeader title={title} subheader={subheader} />
+      <CardHeader title={title} subheader={subheader} action={action} />
+      {headerExtra}
 
       <Chart
         type="radar"
@@ -56,8 +67,9 @@ export function AnalyticsCurrentSubject({ title, subheader, chart, sx, ...other 
         sx={{
           my: 1,
           mx: 'auto',
-          width: 300,
-          height: 300,
+          width: 1,
+          maxWidth: 420,
+          height: 320,
         }}
       />
 

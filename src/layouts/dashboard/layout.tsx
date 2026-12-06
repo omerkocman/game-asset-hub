@@ -5,24 +5,28 @@ import { useBoolean } from 'minimal-shared/hooks';
 
 import Box from '@mui/material/Box';
 import Alert from '@mui/material/Alert';
+import Button from '@mui/material/Button';
 import { useTheme } from '@mui/material/styles';
 
-import { _langs, _notifications } from 'src/_mock';
+import { RouterLink } from 'src/routes/components';
+
+import { _notifications } from 'src/_mock';
+
+import { Iconify } from 'src/components/iconify';
 
 import { NavMobile, NavDesktop } from './nav';
 import { Footer } from '../components/footer';
 import { layoutClasses } from '../core/classes';
 import { _account } from '../nav-config-account';
 import { dashboardLayoutVars } from './css-vars';
-import { navData } from '../nav-config-dashboard';
 import { MainSection } from '../core/main-section';
 import { Searchbar } from '../components/searchbar';
 import { _workspaces } from '../nav-config-workspace';
+import { adminNavData } from '../nav-config-dashboard';
 import { MenuButton } from '../components/menu-button';
 import { HeaderSection } from '../core/header-section';
 import { LayoutSection } from '../core/layout-section';
 import { AccountPopover } from '../components/account-popover';
-import { LanguagePopover } from '../components/language-popover';
 import { NotificationsPopover } from '../components/notifications-popover';
 
 import type { MainSectionProps } from '../core/main-section';
@@ -52,6 +56,21 @@ export function DashboardLayout({
 
   const { value: open, onFalse: onClose, onTrue: onOpen } = useBoolean();
 
+  const backToStorefrontButton = (
+    <Box sx={{ py: 2, flexShrink: 0 }}>
+      <Button
+        component={RouterLink}
+        href="/"
+        fullWidth
+        variant="outlined"
+        color="primary"
+        startIcon={<Iconify icon="solar:home-angle-bold-duotone" width={18} />}
+      >
+        Vitrine Dön
+      </Button>
+    </Box>
+  );
+
   const renderHeader = () => {
     const headerSlotProps: HeaderSectionProps['slotProps'] = {
       container: {
@@ -72,16 +91,31 @@ export function DashboardLayout({
             onClick={onOpen}
             sx={{ mr: 1, ml: -1, [theme.breakpoints.up(layoutQuery)]: { display: 'none' } }}
           />
-          <NavMobile data={navData} open={open} onClose={onClose} workspaces={_workspaces} />
+          <NavMobile
+            data={adminNavData}
+            open={open}
+            onClose={onClose}
+            workspaces={_workspaces}
+            slots={{ bottomArea: backToStorefrontButton }}
+          />
         </>
       ),
       rightArea: (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0, sm: 0.75 } }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0.5, sm: 1 } }}>
+          <Button
+            component={RouterLink}
+            href="/"
+            size="small"
+            variant="outlined"
+            color="inherit"
+            startIcon={<Iconify icon="solar:home-angle-bold-duotone" width={16} />}
+            sx={{ display: { xs: 'none', sm: 'inline-flex' } }}
+          >
+            Vitrine Dön
+          </Button>
+
           {/** @slot Searchbar */}
           <Searchbar />
-
-          {/** @slot Language popover */}
-          <LanguagePopover data={_langs} />
 
           {/** @slot Notifications popover */}
           <NotificationsPopover data={_notifications} />
@@ -118,7 +152,12 @@ export function DashboardLayout({
        * @Sidebar
        *************************************** */
       sidebarSection={
-        <NavDesktop data={navData} layoutQuery={layoutQuery} workspaces={_workspaces} />
+        <NavDesktop
+          data={adminNavData}
+          layoutQuery={layoutQuery}
+          workspaces={_workspaces}
+          slots={{ bottomArea: backToStorefrontButton }}
+        />
       }
       /** **************************************
        * @Footer

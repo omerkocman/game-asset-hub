@@ -13,6 +13,7 @@ import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 
 import { useRouter } from 'src/routes/hooks';
+import { RouterLink } from 'src/routes/components';
 
 import { ASSET_CATEGORY_LABELS } from 'src/data';
 
@@ -38,6 +39,12 @@ export function HomeAssetSlider({ assets, autoPlayInterval = 5000 }: Props) {
 
   const total = assets.length;
 
+  useEffect(() => {
+    if (activeIndex >= total && total > 0) {
+      setActiveIndex(0);
+    }
+  }, [activeIndex, total]);
+
   const handleNext = useCallback(() => {
     if (total === 0) return;
     setActiveIndex((prev) => (prev + 1) % total);
@@ -56,10 +63,35 @@ export function HomeAssetSlider({ assets, autoPlayInterval = 5000 }: Props) {
   }, [total, isPaused, autoPlayInterval, handleNext]);
 
   if (total === 0) {
-    return null;
+    return (
+      <Card
+        sx={{
+          minHeight: { xs: 340, md: 430 },
+          p: 4,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          textAlign: 'center',
+          bgcolor: 'background.neutral',
+          border: (theme) => `1px dashed ${theme.vars.palette.divider}`,
+        }}
+      >
+        <Stack spacing={2} alignItems="center" maxWidth={420}>
+          <Iconify icon="solar:box-bold-duotone" width={48} sx={{ color: 'text.disabled' }} />
+          <Typography variant="h5">Öne Çıkan Vitrin Boş</Typography>
+          <Typography variant="body2" color="text.secondary">
+            Henüz ana sayfa vitrininde gösterilecek dijital asset seçilmemiş. Yönetim panelinden
+            paket ekleyip Slider alanında öne çıkarabilirsiniz.
+          </Typography>
+          <Button component={RouterLink} href="/assets" variant="outlined" color="inherit">
+            Asset Kütüphanesini İncele
+          </Button>
+        </Stack>
+      </Card>
+    );
   }
 
-  const current = assets[activeIndex];
+  const current = assets[activeIndex] ?? assets[0];
   const detailPath = `/assets/detail/${current.slug}`;
   const priceText = current.price === 0 ? 'Ücretsiz' : `${current.price.toLocaleString('tr-TR')} TL`;
 
@@ -113,9 +145,13 @@ export function HomeAssetSlider({ assets, autoPlayInterval = 5000 }: Props) {
         }}
       >
         <Label
-          color="info"
           variant="filled"
           startIcon={<Iconify icon={CATEGORY_ICONS[current.category]} width={15} />}
+          sx={{
+            color: 'common.white',
+            bgcolor: 'rgba(20, 26, 33, 0.82)',
+            backdropFilter: 'blur(6px)',
+          }}
         >
           {ASSET_CATEGORY_LABELS[current.category]}
         </Label>
@@ -164,12 +200,11 @@ export function HomeAssetSlider({ assets, autoPlayInterval = 5000 }: Props) {
         }}
       >
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-          {current.engineCompatibility.map((engine) => (
+          {current.fileFormats.slice(0, 4).map((fmt) => (
             <Chip
-              key={engine}
-              label={engine}
+              key={fmt}
+              label={fmt}
               size="small"
-              icon={<Iconify icon="solar:gamepad-bold-duotone" width={14} sx={{ color: 'common.white' }} />}
               sx={(theme) => ({
                 color: 'common.white',
                 bgcolor: varAlpha(theme.vars.palette.common.whiteChannel, 0.16),
