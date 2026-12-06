@@ -55,7 +55,9 @@ export function AdminAnnouncementManager() {
   const [summary, setSummary] = useState('');
   const [content, setContent] = useState('');
   const [coverUrl, setCoverUrl] = useState(DEFAULT_COVER);
+  const [coverFile, setCoverFile] = useState<File | null>(null);
   const [attachments, setAttachments] = useState<Omit<AttachmentFile, 'id'>[]>([]);
+  const [rawFiles, setRawFiles] = useState<File[]>([]);
   const [feedback, setFeedback] = useState<string | null>(null);
 
   const loadAnnouncements = async () => {
@@ -70,6 +72,7 @@ export function AdminAnnouncementManager() {
   const handleCoverUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
+    setCoverFile(file);
     const dataUrl = await readFileAsDataUrl(file);
     setCoverUrl(dataUrl);
   };
@@ -91,10 +94,12 @@ export function AdminAnnouncementManager() {
       })
     );
 
+    setRawFiles((prev) => [...prev, ...files]);
     setAttachments((prev) => [...prev, ...prepared]);
   };
 
   const handleRemoveAttachment = (index: number) => {
+    setRawFiles((prev) => prev.filter((_, idx) => idx !== index));
     setAttachments((prev) => prev.filter((_, idx) => idx !== index));
   };
 
@@ -109,13 +114,17 @@ export function AdminAnnouncementManager() {
       content: content.trim(),
       coverUrl: coverUrl.trim() || DEFAULT_COVER,
       attachments,
+      rawFiles,
+      coverFile,
     });
 
     setTitle('');
     setSummary('');
     setContent('');
     setCoverUrl(DEFAULT_COVER);
+    setCoverFile(null);
     setAttachments([]);
+    setRawFiles([]);
     setFeedback('Yeni duyuru ve dosya ekleri yayınlandı.');
     await loadAnnouncements();
   };

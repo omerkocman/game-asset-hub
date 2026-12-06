@@ -1,3 +1,5 @@
+import { apiFetch } from './api-client';
+
 export type TopBannerItem = {
   id: string;
   message: string;
@@ -40,12 +42,29 @@ function writeBanners(items: TopBannerItem[]): void {
   }
 }
 
+let synced = false;
+function syncFromApiOnce(): void {
+  if (synced || typeof window === 'undefined') return;
+  synced = true;
+  apiFetch<TopBannerItem[]>('/api/banners')
+    .then((remote) => {
+      if (Array.isArray(remote) && remote.length > 0) {
+        writeBanners(remote);
+      }
+    })
+    .catch(() => {
+      // Keep local fallback when backend is offline
+    });
+}
+
 export const bannerService = {
   getAll(): TopBannerItem[] {
+    syncFromApiOnce();
     return readBanners();
   },
 
   getActive(): TopBannerItem[] {
+    syncFromApiOnce();
     return readBanners().filter((item) => item.active && item.message.trim().length > 0);
   },
 
@@ -58,12 +77,24 @@ export const bannerService = {
       active: input.active ?? true,
     };
     writeBanners([...items, nextItem]);
+    apiFetch<TopBannerItem>('/api/banners', {
+      method: 'POST',
+      body: JSON.stringify({
+        message: nextItem.message,
+        href: nextItem.href,
+        active: nextItem.active,
+      }),
+    }).catch(() => {});
     return nextItem;
   },
 
   update(id: string, patch: Partial<Omit<TopBannerItem, 'id'>>): TopBannerItem[] {
     const next = readBanners().map((item) => (item.id === id ? { ...item, ...patch } : item));
     writeBanners(next);
+    apiFetch<TopBannerItem>(`/api/banners/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      body: JSON.stringify(patch),
+    }).catch(() => {});
     return next;
   },
 
@@ -72,12 +103,16 @@ export const bannerService = {
       item.id === id ? { ...item, active: !item.active } : item
     );
     writeBanners(next);
+    apiFetch<TopBannerItem>(`/api/banners/${encodeURIComponent(id)}/toggle`, {
+      method: 'PATCH',
+    }).catch(() => {});
     return next;
   },
 
   remove(id: string): TopBannerItem[] {
     const next = readBanners().filter((item) => item.id !== id);
     writeBanners(next);
+    apiFetch<void>(`/api/banners/${encodeURIComponent(id)}`, { method: 'DELETE' }).catch(() => {});
     return next;
   },
 

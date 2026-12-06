@@ -1,5 +1,6 @@
 import type { ContactMessage, ContactMessageStatus, CreateContactMessageInput } from 'src/types';
 
+import { apiFetch } from './api-client';
 import { notificationService } from './notification.service';
 
 const STORAGE_KEY = 'forgepixel_contact_messages_v2';
@@ -43,41 +44,78 @@ function writeStorage(items: ContactMessage[]): void {
 
 export const contactService = {
   async getAll(): Promise<ContactMessage[]> {
-    const items = readStorage();
-    return [...items].sort(
-      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-    );
+    try {
+      const items = await apiFetch<ContactMessage[]>('/api/contact');
+      writeStorage(items);
+      return items;
+    } catch {
+      const items = readStorage();
+      return [...items].sort(
+        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      );
+    }
   },
 
   async create(input: CreateContactMessageInput): Promise<ContactMessage> {
-    const items = readStorage();
-    const newItem: ContactMessage = {
-      id: `msg-${Date.now()}`,
-      subject: input.subject,
-      senderName: input.senderName,
-      senderEmail: input.senderEmail,
-      type: input.type,
-      message: input.message,
-      recipientEmail: SUPPORT_REPRESENTATIVE_EMAIL,
-      status: 'Yeni',
-      createdAt: new Date().toISOString(),
-    };
-    writeStorage([newItem, ...items]);
-    notificationService.push({
-      type: 'message',
-      title: `Yeni ${newItem.type}: ${newItem.subject}`,
-      description: `${newItem.senderName} yeni bir bildirim gönderdi.`,
-      href: '/admin',
-    });
-    return newItem;
+    try {
+      const created = await apiFetch<ContactMessage>('/api/contact', {
+        method: 'POST',
+        body: JSON.stringify(input),
+      });
+      writeStorage([created, ...readStorage().filter((i) => i.id !== created.id)]);
+      notificationService.push({
+        type: 'message',
+        title: `Yeni ${created.type}: ${created.subject}`,
+        description: `${created.senderName} yeni bir bildirim gönderdi.`,
+        href: '/admin?tab=messages',
+      });
+      return created;
+    } catch {
+      const items = readStorage();
+      const newItem: ContactMessage = {
+        id: `msg-${Date.now()}`,
+        subject: input.subject,
+        senderName: input.senderName,
+        senderEmail: input.senderEmail,
+        type: input.type,
+        message: input.message,
+        recipientEmail: SUPPORT_REPRESENTATIVE_EMAIL,
+        status: 'Yeni',
+        createdAt: new Date().toISOString(),
+      };
+      writeStorage([newItem, ...items]);
+      notificationService.push({
+        type: 'message',
+        title: `Yeni ${newItem.type}: ${newItem.subject}`,
+        description: `${newItem.senderName} yeni bir bildirim gönderdi.`,
+        href: '/admin?tab=messages',
+      });
+      return newItem;
+    }
   },
 
   async updateStatus(id: string, status: ContactMessageStatus): Promise<void> {
+    try {
+      await apiFetch<ContactMessage>(`/api/contact/${encodeURIComponent(id)}/status`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status }),
+      });
+    } catch {
+      // Fallback to local storage update below
+    }
     const items = readStorage().map((item) => (item.id === id ? { ...item, status } : item));
     writeStorage(items);
   },
 
   async reply(id: string, replyText: string): Promise<void> {
+    try {
+      await apiFetch<ContactMessage>(`/api/contact/${encodeURIComponent(id)}/reply`, {
+        method: 'POST',
+        body: JSON.stringify({ replyText }),
+      });
+    } catch {
+      // Fallback to local storage update below
+    }
     const items = readStorage().map((item) =>
       item.id === id
         ? {
@@ -92,6 +130,11 @@ export const contactService = {
   },
 
   async remove(id: string): Promise<void> {
+    try {
+      await apiFetch<void>(`/api/contact/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    } catch {
+      // Fallback to local storage removal below
+    }
     const items = readStorage().filter((item) => item.id !== id);
     writeStorage(items);
   },
