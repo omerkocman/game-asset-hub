@@ -19,6 +19,14 @@ const INITIAL_BANNERS: TopBannerItem[] = [
   },
 ];
 
+function hasLocalStorage(): boolean {
+  try {
+    return Boolean(localStorage.getItem(STORAGE_KEY));
+  } catch {
+    return false;
+  }
+}
+
 function readBanners(): TopBannerItem[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -44,7 +52,7 @@ function writeBanners(items: TopBannerItem[]): void {
 
 let synced = false;
 function syncFromApiOnce(): void {
-  if (synced || typeof window === 'undefined') return;
+  if (synced || typeof window === 'undefined' || hasLocalStorage()) return;
   synced = true;
   apiFetch<TopBannerItem[]>('/api/banners')
     .then((remote) => {
@@ -77,24 +85,12 @@ export const bannerService = {
       active: input.active ?? true,
     };
     writeBanners([...items, nextItem]);
-    apiFetch<TopBannerItem>('/api/banners', {
-      method: 'POST',
-      body: JSON.stringify({
-        message: nextItem.message,
-        href: nextItem.href,
-        active: nextItem.active,
-      }),
-    }).catch(() => {});
     return nextItem;
   },
 
   update(id: string, patch: Partial<Omit<TopBannerItem, 'id'>>): TopBannerItem[] {
     const next = readBanners().map((item) => (item.id === id ? { ...item, ...patch } : item));
     writeBanners(next);
-    apiFetch<TopBannerItem>(`/api/banners/${encodeURIComponent(id)}`, {
-      method: 'PUT',
-      body: JSON.stringify(patch),
-    }).catch(() => {});
     return next;
   },
 
@@ -103,16 +99,12 @@ export const bannerService = {
       item.id === id ? { ...item, active: !item.active } : item
     );
     writeBanners(next);
-    apiFetch<TopBannerItem>(`/api/banners/${encodeURIComponent(id)}/toggle`, {
-      method: 'PATCH',
-    }).catch(() => {});
     return next;
   },
 
   remove(id: string): TopBannerItem[] {
     const next = readBanners().filter((item) => item.id !== id);
     writeBanners(next);
-    apiFetch<void>(`/api/banners/${encodeURIComponent(id)}`, { method: 'DELETE' }).catch(() => {});
     return next;
   },
 

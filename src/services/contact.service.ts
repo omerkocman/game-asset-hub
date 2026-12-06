@@ -21,6 +21,14 @@ const INITIAL_MESSAGES: ContactMessage[] = [
   },
 ];
 
+function hasLocalStorage(): boolean {
+  try {
+    return Boolean(localStorage.getItem(STORAGE_KEY));
+  } catch {
+    return false;
+  }
+}
+
 function readStorage(): ContactMessage[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -44,6 +52,12 @@ function writeStorage(items: ContactMessage[]): void {
 
 export const contactService = {
   async getAll(): Promise<ContactMessage[]> {
+    if (hasLocalStorage()) {
+      const items = readStorage();
+      return [...items].sort(
+        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      );
+    }
     try {
       const items = await apiFetch<ContactMessage[]>('/api/contact');
       writeStorage(items);
@@ -57,66 +71,35 @@ export const contactService = {
   },
 
   async create(input: CreateContactMessageInput): Promise<ContactMessage> {
-    try {
-      const created = await apiFetch<ContactMessage>('/api/contact', {
-        method: 'POST',
-        body: JSON.stringify(input),
-      });
-      writeStorage([created, ...readStorage().filter((i) => i.id !== created.id)]);
-      notificationService.push({
-        type: 'message',
-        title: `Yeni ${created.type}: ${created.subject}`,
-        description: `${created.senderName} yeni bir bildirim gönderdi.`,
-        href: '/admin?tab=messages',
-      });
-      return created;
-    } catch {
-      const items = readStorage();
-      const newItem: ContactMessage = {
-        id: `msg-${Date.now()}`,
-        subject: input.subject,
-        senderName: input.senderName,
-        senderEmail: input.senderEmail,
-        type: input.type,
-        message: input.message,
-        recipientEmail: SUPPORT_REPRESENTATIVE_EMAIL,
-        status: 'Yeni',
-        createdAt: new Date().toISOString(),
-      };
-      writeStorage([newItem, ...items]);
-      notificationService.push({
-        type: 'message',
-        title: `Yeni ${newItem.type}: ${newItem.subject}`,
-        description: `${newItem.senderName} yeni bir bildirim gönderdi.`,
-        href: '/admin?tab=messages',
-      });
-      return newItem;
-    }
+    const items = await this.getAll();
+    const newItem: ContactMessage = {
+      id: `msg-${Date.now()}`,
+      subject: input.subject,
+      senderName: input.senderName,
+      senderEmail: input.senderEmail,
+      type: input.type,
+      message: input.message,
+      recipientEmail: SUPPORT_REPRESENTATIVE_EMAIL,
+      status: 'Yeni',
+      createdAt: new Date().toISOString(),
+    };
+    writeStorage([newItem, ...items]);
+    notificationService.push({
+      type: 'message',
+      title: `Yeni ${newItem.type}: ${newItem.subject}`,
+      description: `${newItem.senderName} yeni bir bildirim gönderdi.`,
+      href: '/admin?tab=messages',
+    });
+    return newItem;
   },
 
   async updateStatus(id: string, status: ContactMessageStatus): Promise<void> {
-    try {
-      await apiFetch<ContactMessage>(`/api/contact/${encodeURIComponent(id)}/status`, {
-        method: 'PATCH',
-        body: JSON.stringify({ status }),
-      });
-    } catch {
-      // Fallback to local storage update below
-    }
-    const items = readStorage().map((item) => (item.id === id ? { ...item, status } : item));
+    const items = (await this.getAll()).map((item) => (item.id === id ? { ...item, status } : item));
     writeStorage(items);
   },
 
   async reply(id: string, replyText: string): Promise<void> {
-    try {
-      await apiFetch<ContactMessage>(`/api/contact/${encodeURIComponent(id)}/reply`, {
-        method: 'POST',
-        body: JSON.stringify({ replyText }),
-      });
-    } catch {
-      // Fallback to local storage update below
-    }
-    const items = readStorage().map((item) =>
+    const items = (await this.getAll()).map((item) =>
       item.id === id
         ? {
             ...item,
@@ -130,12 +113,7 @@ export const contactService = {
   },
 
   async remove(id: string): Promise<void> {
-    try {
-      await apiFetch<void>(`/api/contact/${encodeURIComponent(id)}`, { method: 'DELETE' });
-    } catch {
-      // Fallback to local storage removal below
-    }
-    const items = readStorage().filter((item) => item.id !== id);
+    const items = (await this.getAll()).filter((item) => item.id !== id);
     writeStorage(items);
   },
 };

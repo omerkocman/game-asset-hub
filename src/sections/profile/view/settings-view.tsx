@@ -100,8 +100,16 @@ export function SettingsView() {
     toast.success('Profil ayarların kaydedildi.');
   };
 
+  const isDemoAccount =
+    user.email.toLowerCase() === 'admin@forgepixel.io' ||
+    user.email.toLowerCase() === 'dev@forgepixel.io';
+
   const handlePasswordSubmit = (event: React.FormEvent) => {
     event.preventDefault();
+    if (isDemoAccount) {
+      toast.warning('Demo test hesaplarının şifreleri değiştirilemez.');
+      return;
+    }
     if (newPassword.length < 6) {
       setPasswordMsg('Şifre en az 6 karakter olmalıdır.');
       toast.warning('Şifre en az 6 karakter olmalıdır.');
@@ -273,12 +281,19 @@ export function SettingsView() {
               <Stack spacing={2.5}>
                 <Typography variant="h6">Güvenlik & Oturum</Typography>
 
+                {isDemoAccount && (
+                  <Alert severity="info">
+                    Demo test hesaplarının şifreleri güvenlik nedeniyle değiştirilemez.
+                  </Alert>
+                )}
+
                 <TextField
                   fullWidth
                   type="password"
                   label="Yeni Şifre"
                   value={newPassword}
                   onChange={(event) => setNewPassword(event.target.value)}
+                  disabled={isDemoAccount}
                   required
                 />
 
@@ -288,10 +303,11 @@ export function SettingsView() {
                   label="Yeni Şifre (Tekrar)"
                   value={confirmPassword}
                   onChange={(event) => setConfirmPassword(event.target.value)}
+                  disabled={isDemoAccount}
                   required
                 />
 
-                <Button type="submit" variant="contained" color="inherit">
+                <Button type="submit" variant="contained" color="inherit" disabled={isDemoAccount}>
                   Şifreyi Güncelle
                 </Button>
 

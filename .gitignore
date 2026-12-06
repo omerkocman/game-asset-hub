@@ -36,12 +36,3 @@ build
 tsconfig.tsbuildinfo
 .ncurc.js
 knip.jsonc
-
-# .NET backend
-backend/**/bin/
-backend/**/obj/
-backend/wwwroot/uploads/*
-!backend/wwwroot/uploads/.gitkeep
-*.db
-*.db-shm
-*.db-wal
