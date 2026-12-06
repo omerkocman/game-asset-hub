@@ -1,9 +1,10 @@
 import type { Theme, SxProps, Breakpoint } from '@mui/material/styles';
 
-import { useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { varAlpha } from 'minimal-shared/utils';
 
 import Box from '@mui/material/Box';
+import Collapse from '@mui/material/Collapse';
 import ListItem from '@mui/material/ListItem';
 import { useTheme } from '@mui/material/styles';
 import ListItemButton from '@mui/material/ListItemButton';
@@ -13,15 +14,12 @@ import { usePathname } from 'src/routes/hooks';
 import { RouterLink } from 'src/routes/components';
 
 import { Logo } from 'src/components/logo';
-import { Scrollbar } from 'src/components/scrollbar';
+import { Iconify } from 'src/components/iconify';
 
-import { NavUpgrade } from '../components/nav-upgrade';
 import { WorkspacesPopover } from '../components/workspaces-popover';
 
 import type { NavItem } from '../nav-config-dashboard';
 import type { WorkspacesPopoverProps } from '../components/workspaces-popover';
-
-// ----------------------------------------------------------------------
 
 export type NavContentProps = {
   data: NavItem[];
@@ -49,7 +47,8 @@ export function NavDesktop({
         px: 2.5,
         top: 0,
         left: 0,
-        height: 1,
+        height: '100vh',
+        overflow: 'hidden',
         display: 'none',
         position: 'fixed',
         flexDirection: 'column',
@@ -66,8 +65,6 @@ export function NavDesktop({
     </Box>
   );
 }
-
-// ----------------------------------------------------------------------
 
 export function NavMobile({
   sx,
@@ -94,7 +91,10 @@ export function NavMobile({
         [`& .${drawerClasses.paper}`]: {
           pt: 2.5,
           px: 2.5,
-          overflow: 'unset',
+          height: '100vh',
+          display: 'flex',
+          flexDirection: 'column',
+          overflow: 'hidden',
           width: 'var(--layout-nav-mobile-width)',
           ...sx,
         },
@@ -105,60 +105,84 @@ export function NavMobile({
   );
 }
 
-// ----------------------------------------------------------------------
-
 export function NavContent({ data, slots, workspaces, sx }: NavContentProps) {
   const pathname = usePathname();
 
+  const [openMenus, setOpenMenus] = useState<Record<string, boolean>>(() => {
+    const initial: Record<string, boolean> = {};
+    data.forEach((item) => {
+      if (item.children?.some((child) => pathname.startsWith(child.path))) {
+        initial[item.title] = true;
+      }
+    });
+    return initial;
+  });
+
+  const handleToggle = (title: string) => {
+    setOpenMenus((prev) => ({ ...prev, [title]: !prev[title] }));
+  };
+
   return (
     <>
-      <Logo />
+      <Box sx={{ flexShrink: 0 }}>
+        <Logo />
+        {slots?.topArea}
+        <WorkspacesPopover data={workspaces} sx={{ my: 2 }} />
+      </Box>
 
-      {slots?.topArea}
-
-      <WorkspacesPopover data={workspaces} sx={{ my: 2 }} />
-
-      <Scrollbar fillContent>
-        <Box
-          component="nav"
-          sx={[
-            {
-              display: 'flex',
-              flex: '1 1 auto',
-              flexDirection: 'column',
+      <Box
+        component="nav"
+        sx={[
+          {
+            flex: '1 1 auto',
+            minHeight: 0,
+            overflowY: 'auto',
+            pr: 0.5,
+            pb: 3,
+            display: 'flex',
+            flexDirection: 'column',
+            '&::-webkit-scrollbar': { width: 6 },
+            '&::-webkit-scrollbar-thumb': {
+              borderRadius: 3,
+              bgcolor: (theme) => varAlpha(theme.vars.palette.grey['500Channel'], 0.28),
             },
-            ...(Array.isArray(sx) ? sx : [sx]),
-          ]}
+          },
+          ...(Array.isArray(sx) ? sx : [sx]),
+        ]}
+      >
+        <Box
+          component="ul"
+          sx={{
+            gap: 0.5,
+            display: 'flex',
+            flexDirection: 'column',
+          }}
         >
-          <Box
-            component="ul"
-            sx={{
-              gap: 0.5,
-              display: 'flex',
-              flexDirection: 'column',
-            }}
-          >
-            {data.map((item) => {
-              const isActived = item.path === pathname;
+          {data.map((item) => {
+            const hasChildren = Boolean(item.children?.length);
+            const isParentActive = hasChildren
+              ? pathname === item.path || pathname.startsWith(`${item.path}/`)
+              : item.path === pathname;
+            const isOpen = Boolean(openMenus[item.title]);
 
+            if (hasChildren) {
               return (
-                <ListItem disableGutters disablePadding key={item.title}>
+                <Box key={item.title} component="li" sx={{ listStyle: 'none' }}>
                   <ListItemButton
                     disableGutters
-                    component={RouterLink}
-                    href={item.path}
+                    onClick={() => handleToggle(item.title)}
                     sx={[
                       (theme) => ({
                         pl: 2,
                         py: 1,
-                        gap: 2,
+                        gap: 1.75,
                         pr: 1.5,
                         borderRadius: 0.75,
                         typography: 'body2',
                         fontWeight: 'fontWeightMedium',
                         color: theme.vars.palette.text.secondary,
                         minHeight: 44,
-                        ...(isActived && {
+                        ...(isParentActive && {
                           fontWeight: 'fontWeightSemiBold',
                           color: theme.vars.palette.primary.main,
                           bgcolor: varAlpha(theme.vars.palette.primary.mainChannel, 0.08),
@@ -169,7 +193,10 @@ export function NavContent({ data, slots, workspaces, sx }: NavContentProps) {
                       }),
                     ]}
                   >
-                    <Box component="span" sx={{ width: 24, height: 24 }}>
+                    <Box
+                      component="span"
+                      sx={{ width: 24, height: 24, display: 'inline-flex', alignItems: 'center' }}
+                    >
                       {item.icon}
                     </Box>
 
@@ -177,18 +204,136 @@ export function NavContent({ data, slots, workspaces, sx }: NavContentProps) {
                       {item.title}
                     </Box>
 
-                    {item.info && item.info}
+                    <Iconify
+                      width={16}
+                      icon={isOpen ? 'eva:arrow-ios-upward-fill' : 'eva:arrow-ios-downward-fill'}
+                    />
                   </ListItemButton>
-                </ListItem>
+
+                  <Collapse in={isOpen} unmountOnExit>
+                    <Box
+                      component="ul"
+                      sx={{
+                        pl: 2.5,
+                        pt: 0.5,
+                        gap: 0.25,
+                        display: 'flex',
+                        flexDirection: 'column',
+                      }}
+                    >
+                      {item.children?.map((child) => {
+                        const isChildActive = pathname === child.path;
+
+                        return (
+                          <ListItem disableGutters disablePadding key={child.path}>
+                            <ListItemButton
+                              disableGutters
+                              component={RouterLink}
+                              href={child.path}
+                              sx={[
+                                (theme) => ({
+                                  pl: 1.75,
+                                  py: 0.75,
+                                  pr: 1.5,
+                                  gap: 1.25,
+                                  borderRadius: 0.75,
+                                  typography: 'body2',
+                                  color: theme.vars.palette.text.secondary,
+                                  minHeight: 36,
+                                  ...(isChildActive && {
+                                    fontWeight: 'fontWeightSemiBold',
+                                    color: theme.vars.palette.primary.main,
+                                    bgcolor: varAlpha(
+                                      theme.vars.palette.primary.mainChannel,
+                                      0.08
+                                    ),
+                                  }),
+                                }),
+                              ]}
+                            >
+                              {child.icon ? (
+                                <Box
+                                  component="span"
+                                  sx={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    color: isChildActive ? 'primary.main' : 'text.disabled',
+                                  }}
+                                >
+                                  {child.icon}
+                                </Box>
+                              ) : (
+                                <Box
+                                  component="span"
+                                  sx={{
+                                    width: 6,
+                                    height: 6,
+                                    borderRadius: '50%',
+                                    bgcolor: isChildActive ? 'primary.main' : 'text.disabled',
+                                  }}
+                                />
+                              )}
+                              <Box component="span" sx={{ flexGrow: 1 }}>
+                                {child.title}
+                              </Box>
+                            </ListItemButton>
+                          </ListItem>
+                        );
+                      })}
+                    </Box>
+                  </Collapse>
+                </Box>
               );
-            })}
-          </Box>
+            }
+
+            return (
+              <ListItem disableGutters disablePadding key={item.title}>
+                <ListItemButton
+                  disableGutters
+                  component={RouterLink}
+                  href={item.path}
+                  sx={[
+                    (theme) => ({
+                      pl: 2,
+                      py: 1,
+                      gap: 1.75,
+                      pr: 1.5,
+                      borderRadius: 0.75,
+                      typography: 'body2',
+                      fontWeight: 'fontWeightMedium',
+                      color: theme.vars.palette.text.secondary,
+                      minHeight: 44,
+                      ...(isParentActive && {
+                        fontWeight: 'fontWeightSemiBold',
+                        color: theme.vars.palette.primary.main,
+                        bgcolor: varAlpha(theme.vars.palette.primary.mainChannel, 0.08),
+                        '&:hover': {
+                          bgcolor: varAlpha(theme.vars.palette.primary.mainChannel, 0.16),
+                        },
+                      }),
+                    }),
+                  ]}
+                >
+                  <Box
+                    component="span"
+                    sx={{ width: 24, height: 24, display: 'inline-flex', alignItems: 'center' }}
+                  >
+                    {item.icon}
+                  </Box>
+
+                  <Box component="span" sx={{ flexGrow: 1 }}>
+                    {item.title}
+                  </Box>
+
+                  {item.info && item.info}
+                </ListItemButton>
+              </ListItem>
+            );
+          })}
         </Box>
-      </Scrollbar>
+      </Box>
 
       {slots?.bottomArea}
-
-      <NavUpgrade />
     </>
   );
 }

@@ -98,4 +98,64 @@ export default {
   'custom:menu-duotone': {
     body: '<path fill="currentColor" opacity="0.4" d="M15.7798 4.5H5.2202C4.27169 4.5 3.5 5.06057 3.5 5.75042C3.5 6.43943 4.27169 7 5.2202 7H15.7798C16.7283 7 17.5 6.43943 17.5 5.75042C17.5 5.06054 16.7283 4.5 15.7798 4.5Z" ></path> <path fill="currentColor" d="M18.7798 10.75H8.2202C7.27169 10.75 6.5 11.3106 6.5 12.0004C6.5 12.6894 7.27169 13.25 8.2202 13.25H18.7798C19.7283 13.25 20.5 12.6894 20.5 12.0004C20.5 11.3105 19.7283 10.75 18.7798 10.75Z" ></path> <path fill="currentColor" d="M15.7798 17H5.2202C4.27169 17 3.5 17.5606 3.5 18.2504C3.5 18.9394 4.27169 19.5 5.2202 19.5H15.7798C16.7283 19.5 17.5 18.9394 17.5 18.2504C17.5 17.5606 16.7283 17 15.7798 17Z" ></path>',
   },
+  'solar:box-bold-duotone': {
+    body: '<path fill="currentColor" opacity="0.4" d="M21 7.5v9c0 1.1-.6 2.1-1.5 2.6l-6 3.5c-.9.5-2.1.5-3 0l-6-3.5C3.6 18.6 3 17.6 3 16.5v-9c0-1.1.6-2.1 1.5-2.6l6-3.5c.9-.5 2.1-.5 3 0l6 3.5c.9.5 1.5 1.5 1.5 2.6Z"/><path fill="currentColor" d="M12 12.8 3.6 7.9a2.7 2.7 0 0 1 .9-1l6-3.5c.9-.5 2.1-.5 3 0l6 3.5c.4.2.7.6.9 1L12 12.8Zm0 1.4v8.6c.5 0 1-.1 1.5-.4l6-3.5c.9-.5 1.5-1.5 1.5-2.6V9.2L12 14.2Z"/>',
+  },
+  'solar:layers-bold-duotone': {
+    body: '<path fill="currentColor" d="M12 2.5 2.5 7.5 12 12.5 21.5 7.5 12 2.5Z"/><path fill="currentColor" opacity="0.6" d="m2.5 12 9.5 5 9.5-5-2.2-1.1L12 14.7 4.7 10.9 2.5 12Z"/><path fill="currentColor" opacity="0.35" d="m2.5 16.5 9.5 5 9.5-5-2.2-1.1L12 19.2l-7.3-3.8-2.2 1.1Z"/>',
+  },
+  'solar:music-notes-bold-duotone': {
+    body: '<path fill="currentColor" opacity="0.4" d="M9 18V6.5l11-2.5v11.5"/><path fill="currentColor" d="M20 3.2a1 1 0 0 0-1.2-.2L8.8 5.3A1 1 0 0 0 8 6.3v9.2a3.5 3.5 0 1 0 2 3.2V9.8l8-1.8v5.5a3.5 3.5 0 1 0 2 3.2V4a1 1 0 0 0 0-.8Z"/>',
+  },
+  'solar:magic-stick-3-bold-duotone': {
+    body: '<path fill="currentColor" d="M19.7 4.3a1 1 0 0 0-1.4 0l-14 14a1 1 0 0 0 1.4 1.4l14-14a1 1 0 0 0 0-1.4Z"/><path fill="currentColor" opacity="0.5" d="M8.5 3 9.7 6.3 13 7.5 9.7 8.7 8.5 12 7.3 8.7 4 7.5 7.3 6.3 8.5 3Zm10 10 .8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"/>',
+  },
+  'solar:tag-price-bold': {
+    body: '<path fill="currentColor" d="M20.6 11.4 12.6 3.4A2 2 0 0 0 11.2 2.8H5A2.2 2.2 0 0 0 2.8 5v6.2a2 2 0 0 0 .6 1.4l8 8a2.2 2.2 0 0 0 3.1 0l6.1-6.1a2.2 2.2 0 0 0 0-3.1ZM7.5 9A1.5 1.5 0 1 1 9 7.5 1.5 1.5 0 0 1 7.5 9Z"/>',
+  },
+  'solar:star-bold': {
+    body: '<path fill="currentColor" d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9L12 2.5Z"/>',
+  },
+  'solar:megaphone-bold': {
+    body: '<path fill="currentColor" d="M19.5 4.2a1 1 0 0 0-1 .1L10 9.5H5.5A2.5 2.5 0 0 0 3 12v1a2.5 2.5 0 0 0 2.5 2.5h.7l1.3 4.3a1 1 0 0 0 1 .7h1.4a1 1 0 0 0 .9-1.3L9.8 15.5h.2l8.5 5.2a1 1 0 0 0 1.5-.9V5.1a1 1 0 0 0-.5-.9Z"/>',
+  },
+  'solar:bolt-bold': {
+    body: '<path fill="currentColor" d="M13.5 2 4.5 13h6l-1 9 10-12h-6l0-8Z"/>',
+  },
+  'solar:chart-2-bold-duotone': {
+    body: '<path fill="currentColor" opacity="0.4" d="M3 19.5a1 1 0 0 0 1 1h16a1 1 0 1 0 0-2H4a1 1 0 0 0-1 1Z"/><path fill="currentColor" d="M5.5 17h3a1 1 0 0 0 1-1v-5a1 1 0 0 0-1-1h-3a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1Zm5 0h3a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-3a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1Zm5 0h3a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-3a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1Z"/>',
+  },
+  'solar:buildings-2-bold-duotone': {
+    body: '<path fill="currentColor" opacity="0.4" d="M15 21h6V9a2 2 0 0 0-2-2h-4v14Z"/><path fill="currentColor" d="M3 21h12V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v16Zm4-14h4v2H7V7Zm0 4h4v2H7v-2Zm0 4h4v2H7v-2Z"/>',
+  },
+  'solar:flag-bold-duotone': {
+    body: '<path fill="currentColor" opacity="0.4" d="M5 3v18a1 1 0 1 0 2 0V3a1 1 0 1 0-2 0Z"/><path fill="currentColor" d="M7 4h11.5a1 1 0 0 1 .8 1.6L17 9l2.3 3.4a1 1 0 0 1-.8 1.6H7V4Z"/>',
+  },
+  'solar:users-group-rounded-bold-duotone': {
+    body: '<circle cx="9" cy="7.5" r="3.5" fill="currentColor"/><path fill="currentColor" d="M2.5 18.5c0-2.8 2.9-4.5 6.5-4.5s6.5 1.7 6.5 4.5a1.5 1.5 0 0 1-1.5 1.5H4a1.5 1.5 0 0 1-1.5-1.5Z"/><circle cx="16.5" cy="8.5" r="2.5" fill="currentColor" opacity="0.45"/><path fill="currentColor" opacity="0.45" d="M16.5 13.5c2.6 0 5 1.3 5 3.7a1.3 1.3 0 0 1-1.3 1.3h-3.2c.3-.6.5-1.3.5-2 0-1.2-.4-2.2-1-3Z"/>',
+  },
+  'solar:map-point-bold-duotone': {
+    body: '<path fill="currentColor" opacity="0.4" d="M12 2a7.5 7.5 0 0 0-7.5 7.5c0 5.3 6.5 11.7 6.8 12a1 1 0 0 0 1.4 0c.3-.3 6.8-6.7 6.8-12A7.5 7.5 0 0 0 12 2Z"/><circle cx="12" cy="9.5" r="2.8" fill="currentColor"/>',
+  },
+  'solar:letter-bold-duotone': {
+    body: '<rect x="2.5" y="4.5" width="19" height="15" rx="3" fill="currentColor" opacity="0.4"/><path fill="currentColor" d="m4.5 7.2 6.8 5.1a1.2 1.2 0 0 0 1.4 0l6.8-5.1a1 1 0 0 1 1.2 1.6l-6.8 5.1a3.2 3.2 0 0 1-3.8 0L3.3 8.8a1 1 0 0 1 1.2-1.6Z"/>',
+  },
+  'solar:phone-bold-duotone': {
+    body: '<path fill="currentColor" d="M6.6 3.5a2 2 0 0 1 2.2.7l1.7 2.4a2 2 0 0 1-.2 2.5l-1.1 1.1a11 11 0 0 0 4.6 4.6l1.1-1.1a2 2 0 0 1 2.5-.2l2.4 1.7a2 2 0 0 1 .7 2.2l-.6 2a2.5 2.5 0 0 1-2.5 1.8C9.8 21.1 2.9 14.2 2.8 6.6a2.5 2.5 0 0 1 1.8-2.5l2-.6Z"/>',
+  },
+  'solar:document-text-bold': {
+    body: '<path fill="currentColor" d="M6 2.5A2.5 2.5 0 0 0 3.5 5v14A2.5 2.5 0 0 0 6 21.5h12a2.5 2.5 0 0 0 2.5-2.5V8.5L14.5 2.5H6Zm7.5 2.2 4.8 4.8H14a.5.5 0 0 1-.5-.5V4.7ZM7.5 12h9v1.8h-9V12Zm0 4h6v1.8h-6V16Z"/>',
+  },
+  'solar:download-minimalistic-bold': {
+    body: '<path fill="currentColor" d="M12 3a1 1 0 0 1 1 1v9.6l2.8-2.8a1 1 0 1 1 1.4 1.4l-4.5 4.5a1 1 0 0 1-1.4 0l-4.5-4.5a1 1 0 1 1 1.4-1.4l2.8 2.8V4a1 1 0 0 1 1-1ZM4 19a1 1 0 0 1 1-1h14a1 1 0 1 1 0 2H5a1 1 0 0 1-1-1Z"/>',
+  },
+  'solar:shield-check-bold': {
+    body: '<path fill="currentColor" d="M12 2 4 5.2v6.3c0 5 3.4 9.6 8 10.5 4.6-.9 8-5.5 8-10.5V5.2L12 2Zm-1 13.4-3.3-3.3 1.4-1.4 1.9 1.9 4.3-4.3 1.4 1.4-5.7 5.7Z"/>',
+  },
+  'solar:gamepad-bold-duotone': {
+    body: '<path fill="currentColor" opacity="0.4" d="M6.5 6.5h11a4.5 4.5 0 0 1 4.4 5.4l-.8 3.8a3.2 3.2 0 0 1-5.6 1.5l-1.5-1.7h-4l-1.5 1.7a3.2 3.2 0 0 1-5.6-1.5l-.8-3.8A4.5 4.5 0 0 1 6.5 6.5Z"/><path fill="currentColor" d="M8 9.5a1 1 0 0 1 1 1v1h1a1 1 0 1 1 0 2H9v1a1 1 0 1 1-2 0v-1H6a1 1 0 1 1 0-2h1v-1a1 1 0 0 1 1-1Zm8.5.5a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4Zm2 2a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4Z"/>',
+  },
+  'solar:gallery-bold': {
+    body: '<path fill="currentColor" d="M5 3.5A2.5 2.5 0 0 0 2.5 6v12A2.5 2.5 0 0 0 5 20.5h14a2.5 2.5 0 0 0 2.5-2.5V6A2.5 2.5 0 0 0 19 3.5H5Zm3.5 4A1.5 1.5 0 1 1 7 9a1.5 1.5 0 0 1 1.5-1.5ZM5 17l4-5 3 3.5 2.5-3L19 17H5Z"/>',
+  },
 };

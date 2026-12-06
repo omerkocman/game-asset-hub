@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1280" y2="720" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#110924"/>
+      <stop offset="50%" stop-color="#1A1038"/>
+      <stop offset="100%" stop-color="#0B132B"/>
+    </linearGradient>
+    <radialGradient id="portal" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#E879F9" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#8B5CF6" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#8B5CF6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="fire" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="45%" stop-color="#F97316" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#EF4444" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ice" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#E0F2FE"/>
+      <stop offset="45%" stop-color="#38BDF8" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#0284C7" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <g opacity="0.22" stroke="#8B5CF6" stroke-width="1.2">
+    <path d="M0 540L1280 540M0 580L1280 580M0 630L1280 630M0 690L1280 690"/>
+    <path d="M640 460L80 720M640 460L260 720M640 460L450 720M640 460L640 720M640 460L830 720M640 460L1020 720M640 460L1200 720"/>
+  </g>
+
+  <circle cx="640" cy="310" r="220" fill="url(#portal)"/>
+  <ellipse cx="640" cy="310" rx="135" ry="185" stroke="#E879F9" stroke-width="6" stroke-opacity="0.85"/>
+  <ellipse cx="640" cy="310" rx="95" ry="140" stroke="#C084FC" stroke-width="3" stroke-dasharray="14 10"/>
+  <ellipse cx="640" cy="310" rx="55" ry="95" fill="#F5D0FE" fill-opacity="0.28"/>
+
+  <circle cx="280" cy="340" r="155" fill="url(#fire)"/>
+  <path d="M280 215C335 280 355 345 280 435C205 345 225 280 280 215Z" fill="#FB923C" fill-opacity="0.88"/>
+  <path d="M280 265C312 308 320 352 280 405C240 352 248 308 280 265Z" fill="#FEF08A"/>
+
+  <circle cx="1000" cy="340" r="160" fill="url(#ice)"/>
+  <polygon points="1000,210 1045,310 1000,440 955,310" fill="#7DD3FC" fill-opacity="0.9"/>
+  <polygon points="940,260 1060,390 1000,340" fill="#E0F2FE" fill-opacity="0.75"/>
+  <polygon points="1060,260 940,390 1000,340" fill="#38BDF8" fill-opacity="0.7"/>
+
+  <g fill="#FFFFFF" opacity="0.85">
+    <circle cx="460" cy="180" r="4"/>
+    <circle cx="520" cy="130" r="3"/>
+    <circle cx="770" cy="160" r="5"/>
+    <circle cx="830" cy="230" r="3"/>
+    <circle cx="380" cy="430" r="4"/>
+    <circle cx="900" cy="440" r="4"/>
+    <circle cx="640" cy="100" r="5"/>
+  </g>
+</svg>

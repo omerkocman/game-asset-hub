@@ -1,24 +1,22 @@
 import type { WorkspacesPopoverProps } from './components/workspaces-popover';
 
-// ----------------------------------------------------------------------
-
 export const _workspaces: WorkspacesPopoverProps['data'] = [
   {
-    id: 'team-1',
-    name: 'Team 1',
-    plan: 'Free',
+    id: 'studio-indie',
+    name: 'ForgePixel Hub',
+    plan: 'Platform',
     logo: '/assets/icons/workspaces/logo-1.webp',
   },
   {
-    id: 'team-2',
-    name: 'Team 2',
-    plan: 'Pro',
+    id: 'studio-3d',
+    name: 'Kuzey 3D Stüdyo',
+    plan: 'Üretici',
     logo: '/assets/icons/workspaces/logo-2.webp',
   },
   {
-    id: 'team-3',
-    name: 'Team 3',
-    plan: 'Pro',
+    id: 'studio-audio',
+    name: 'Vortex Audio Lab',
+    plan: 'Üretici',
     logo: '/assets/icons/workspaces/logo-3.webp',
   },
 ];
