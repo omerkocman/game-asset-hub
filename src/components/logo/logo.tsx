@@ -38,7 +38,7 @@ export function Logo({
       viewBox="0 0 40 40"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      sx={{ width: 34, height: 34, flexShrink: 0 }}
+      sx={{ width: { xs: 30, sm: 34 }, height: { xs: 30, sm: 34 }, flexShrink: 0 }}
     >
       <defs>
         <linearGradient id={`${gradientId}-bg`} x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
@@ -67,7 +67,7 @@ export function Logo({
       className={mergeClasses([logoClasses.root, className])}
       sx={[
         {
-          gap: 1.25,
+          gap: { xs: 0.75, sm: 1.25 },
           alignItems: 'center',
           ...(disabled && { pointerEvents: 'none' }),
         },
@@ -85,6 +85,8 @@ export function Logo({
               letterSpacing: -0.3,
               color: 'text.primary',
               lineHeight: 1.1,
+              fontSize: { xs: '0.95rem', sm: '1rem' },
+              whiteSpace: 'nowrap',
             }}
           >
             Forge
@@ -95,6 +97,7 @@ export function Logo({
           <Typography
             variant="caption"
             sx={{
+              display: { xs: 'none', sm: 'block' },
               fontSize: 10,
               fontWeight: 600,
               letterSpacing: 0.6,

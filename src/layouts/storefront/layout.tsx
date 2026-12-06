@@ -1,9 +1,9 @@
 import type { TopBannerItem } from 'src/services';
 import type { IconifyName } from 'src/components/iconify';
 
-import { useState, useEffect } from 'react';
 import { varAlpha } from 'minimal-shared/utils';
 import { useBoolean } from 'minimal-shared/hooks';
+import { useMemo, useState, useEffect } from 'react';
 
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
@@ -229,6 +229,64 @@ export function StorefrontLayout({ children }: StorefrontLayoutProps) {
 
   const currentBanner = banners[bannerIndex] ?? banners[0];
 
+  const mobileNavData = useMemo(
+    () =>
+      navData
+        .filter((item) => item.path !== '/admin' || isAdmin)
+        .map((item) => {
+          if (item.path === '/my-assets' && ownedCount > 0) {
+            return {
+              ...item,
+              info: (
+                <Label color="primary" variant="soft">
+                  {ownedCount}
+                </Label>
+              ),
+            };
+          }
+          if (item.path === '/saved-assets' && savedCount > 0) {
+            return {
+              ...item,
+              info: (
+                <Label color="warning" variant="soft">
+                  {savedCount}
+                </Label>
+              ),
+            };
+          }
+          return item;
+        }),
+    [isAdmin, ownedCount, savedCount]
+  );
+
+  const mobileBottomArea = (
+    <Stack spacing={1} sx={{ py: 2, flexShrink: 0 }}>
+      {isAuthenticated ? (
+        <Button
+          component={RouterLink}
+          href="/profile?tab=publish"
+          fullWidth
+          variant="contained"
+          color="primary"
+          startIcon={<Iconify icon="mingcute:add-line" width={18} />}
+        >
+          Asset Paylaş
+        </Button>
+      ) : (
+        <Button
+          component={RouterLink}
+          href="/sign-in"
+          fullWidth
+          variant="contained"
+          color="primary"
+          startIcon={<Iconify icon="solar:shield-keyhole-bold-duotone" width={18} />}
+        >
+          Giriş Yap
+        </Button>
+      )}
+    </Stack>
+  );
+
   const handleOpenMenu = (event: React.MouseEvent<HTMLElement>, item: MegaNavItem) => {
     setPopoverState({ anchorEl: event.currentTarget, item });
   };
@@ -323,14 +381,14 @@ export function StorefrontLayout({ children }: StorefrontLayoutProps) {
       {(currentBanner || isAdmin) && (
         <Box
           sx={(theme) => ({
-            py: 0.65,
-            px: 2,
+            py: { xs: 0.5, sm: 0.65 },
+            px: { xs: 1, sm: 2 },
             color: 'common.white',
             background: `linear-gradient(90deg, ${theme.vars.palette.primary.dark} 0%, ${theme.vars.palette.primary.main} 50%, ${theme.vars.palette.secondary.main} 100%)`,
           })}
         >
-          <Container maxWidth="xl">
-            <Stack direction="row" alignItems="center" justifyContent="center" spacing={1}>
+          <Container maxWidth="xl" sx={{ px: { xs: 0.5, sm: 2 } }}>
+            <Stack direction="row" alignItems="center" justifyContent="center" spacing={{ xs: 0.5, sm: 1 }}>
               {banners.length > 1 && (
                 <IconButton
                   size="small"
@@ -338,7 +396,7 @@ export function StorefrontLayout({ children }: StorefrontLayoutProps) {
                   onClick={() =>
                     setBannerIndex((prev) => (prev - 1 + banners.length) % banners.length)
                   }
-                  sx={{ color: 'common.white', p: 0.25 }}
+                  sx={{ color: 'common.white', p: 0.25, flexShrink: 0 }}
                 >
                   <Iconify
                     icon="eva:arrow-ios-forward-fill"
@@ -356,16 +414,23 @@ export function StorefrontLayout({ children }: StorefrontLayoutProps) {
                   sx={{
                     color: 'common.white',
                     typography: 'caption',
+                    fontSize: { xs: '0.7rem', sm: '0.75rem' },
+                    lineHeight: 1.35,
                     fontWeight: 600,
                     display: 'inline-flex',
                     alignItems: 'center',
-                    gap: 0.75,
+                    gap: 0.5,
                     textAlign: 'center',
+                    minWidth: 0,
                   }}
                 >
-                  <Iconify icon="solar:bolt-bold" width={14} sx={{ flexShrink: 0 }} />
+                  <Iconify
+                    icon="solar:bolt-bold"
+                    width={13}
+                    sx={{ flexShrink: 0, display: { xs: 'none', sm: 'inline-flex' } }}
+                  />
                   <span>{currentBanner.message}</span>
-                  <Iconify icon="eva:arrow-ios-forward-fill" width={14} sx={{ flexShrink: 0 }} />
+                  <Iconify icon="eva:arrow-ios-forward-fill" width={13} sx={{ flexShrink: 0 }} />
                 </Link>
               ) : (
                 <Typography variant="caption" sx={{ opacity: 0.9 }}>
@@ -379,7 +444,7 @@ export function StorefrontLayout({ children }: StorefrontLayoutProps) {
                     size="small"
                     aria-label="Sonraki duyuru"
                     onClick={() => setBannerIndex((prev) => (prev + 1) % banners.length)}
-                    sx={{ color: 'common.white', p: 0.25 }}
+                    sx={{ color: 'common.white', p: 0.25, flexShrink: 0 }}
                   >
                     <Iconify icon="eva:arrow-ios-forward-fill" width={14} />
                   </IconButton>
@@ -403,6 +468,7 @@ export function StorefrontLayout({ children }: StorefrontLayoutProps) {
                       color: 'common.white',
                       p: 0.4,
                       ml: 0.5,
+                      flexShrink: 0,
                       bgcolor: 'rgba(255, 255, 255, 0.14)',
                       '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.24)' },
                     }}
@@ -428,10 +494,18 @@ export function StorefrontLayout({ children }: StorefrontLayoutProps) {
         })}
       >
         <Container maxWidth="xl">
-          <Toolbar disableGutters sx={{ gap: { xs: 1.5, md: 3 }, minHeight: { xs: 62, md: 68 } }}>
+          <Toolbar
+            disableGutters
+            sx={{ gap: { xs: 0.5, sm: 1.5, md: 3 }, minHeight: { xs: 56, md: 68 } }}
+          >
             <MenuButton
               onClick={onMobileOpen}
-              sx={{ display: { xs: 'inline-flex', lg: 'none' }, ml: -1 }}
+              sx={{
+                display: { xs: 'inline-flex', lg: 'none' },
+                ml: -1,
+                p: { xs: 0.75, sm: 1 },
+                flexShrink: 0,
+              }}
             />
 
             <Logo />
@@ -442,7 +516,12 @@ export function StorefrontLayout({ children }: StorefrontLayoutProps) {
               <StorefrontSearch />
             </Box>
 
-            <Stack direction="row" alignItems="center" spacing={1} sx={{ ml: 'auto' }}>
+            <Stack
+              direction="row"
+              alignItems="center"
+              spacing={{ xs: 0.25, sm: 0.75, md: 1 }}
+              sx={{ ml: 'auto', flexShrink: 0 }}
+            >
               {isAuthenticated && (
                 <Button
                   component={RouterLink}
@@ -451,7 +530,12 @@ export function StorefrontLayout({ children }: StorefrontLayoutProps) {
                   color="primary"
                   size="small"
                   startIcon={<Iconify icon="mingcute:add-line" width={16} />}
-                  sx={{ display: { xs: 'none', sm: 'inline-flex' }, borderRadius: 99, px: 2 }}
+                  sx={{
+                    display: { xs: 'none', sm: 'inline-flex' },
+                    borderRadius: 99,
+                    px: 2,
+                    whiteSpace: 'nowrap',
+                  }}
                 >
                   Asset Paylaş
                 </Button>
@@ -465,7 +549,12 @@ export function StorefrontLayout({ children }: StorefrontLayoutProps) {
                   color="inherit"
                   size="small"
                   startIcon={<Iconify icon="solar:shield-keyhole-bold-duotone" width={18} />}
-                  sx={{ display: { xs: 'none', md: 'inline-flex' }, borderRadius: 99, px: 2 }}
+                  sx={{
+                    display: { xs: 'none', md: 'inline-flex' },
+                    borderRadius: 99,
+                    px: 2,
+                    whiteSpace: 'nowrap',
+                  }}
                 >
                   Yönetim Paneli
                 </Button>
@@ -477,6 +566,7 @@ export function StorefrontLayout({ children }: StorefrontLayoutProps) {
                   href="/my-assets"
                   color={pathname === '/my-assets' ? 'primary' : 'default'}
                   aria-label="Sahip Olduklarım"
+                  sx={{ display: { xs: 'none', sm: 'inline-flex' } }}
                 >
                   <Badge badgeContent={ownedCount} color="primary">
                     <Iconify icon="solar:box-bold-duotone" width={22} />
@@ -490,17 +580,34 @@ export function StorefrontLayout({ children }: StorefrontLayoutProps) {
                   href="/saved-assets"
                   color={pathname === '/saved-assets' ? 'primary' : 'default'}
                   aria-label="Kaydedilenler"
+                  sx={{ p: { xs: 0.75, sm: 1 } }}
                 >
-                  <Badge badgeContent={savedCount} color="warning">
-                    <Iconify icon="solar:star-bold" width={22} />
+                  <Badge
+                    badgeContent={savedCount}
+                    color="warning"
+                    sx={{
+                      '& .MuiBadge-badge': {
+                        fontSize: { xs: 10, sm: 11 },
+                        minWidth: { xs: 16, sm: 20 },
+                        height: { xs: 16, sm: 20 },
+                      },
+                    }}
+                  >
+                    <Iconify icon="solar:star-bold" width={20} />
                   </Badge>
                 </IconButton>
               </Tooltip>
 
               {isAuthenticated ? (
                 <>
-                  <NotificationsPopover data={_notifications} />
-                  <AccountPopover data={_account} />
+                  <NotificationsPopover
+                    data={_notifications}
+                    sx={{ p: { xs: 0.75, sm: 1 } }}
+                  />
+                  <AccountPopover
+                    data={_account}
+                    sx={{ width: { xs: 34, sm: 40 }, height: { xs: 34, sm: 40 } }}
+                  />
                 </>
               ) : (
                 <Button
@@ -510,7 +617,18 @@ export function StorefrontLayout({ children }: StorefrontLayoutProps) {
                   color="primary"
                   size="small"
                   startIcon={<Iconify icon="solar:shield-keyhole-bold-duotone" width={18} />}
-                  sx={{ borderRadius: 99, px: 2.25 }}
+                  sx={{
+                    borderRadius: 99,
+                    px: { xs: 1.5, sm: 2.25 },
+                    py: { xs: 0.5, sm: 0.6 },
+                    minWidth: 'auto',
+                    whiteSpace: 'nowrap',
+                    flexShrink: 0,
+                    fontSize: { xs: '0.75rem', sm: '0.8125rem' },
+                    '& .MuiButton-startIcon': {
+                      display: { xs: 'none', sm: 'inherit' },
+                    },
+                  }}
                 >
                   Giriş Yap
                 </Button>
@@ -656,10 +774,11 @@ export function StorefrontLayout({ children }: StorefrontLayoutProps) {
       </Popover>
 
       <NavMobile
-        data={navData}
+        data={mobileNavData}
         open={mobileOpen}
         onClose={onMobileClose}
         workspaces={_workspaces}
+        slots={{ bottomArea: mobileBottomArea }}
       />
 
       <Box component="main" sx={{ flex: '1 1 auto', py: { xs: 3, md: 4 } }}>

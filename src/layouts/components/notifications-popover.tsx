@@ -123,6 +123,7 @@ export function NotificationsPopover({ sx, ...other }: NotificationsPopoverProps
           paper: {
             sx: {
               width: 370,
+              maxWidth: 'calc(100vw - 24px)',
               overflow: 'hidden',
               display: 'flex',
               flexDirection: 'column',
